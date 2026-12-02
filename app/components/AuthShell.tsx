@@ -28,6 +28,10 @@ export default function AuthShell({
           <img src="/joby-leaf.svg" alt="" width={26} height={26} />
           Joby
         </span>
+        <small className="au-legal">
+          <Link href="/privacy">Privacy</Link> &middot; <Link href="/terms">Terms</Link> &middot;{" "}
+          <Link href="/contact">Contact</Link>
+        </small>
         <small>
           Powered by{" "}
           <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
