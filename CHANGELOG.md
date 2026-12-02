@@ -7,6 +7,10 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.5.1] - 2026-11-13
+### Added
+- Privacy, Terms and Contact pages (plain-language drafts that match what Joby actually stores and does), linked from the home page and the sign-in pages.
+
 ## [0.5.0] - 2026-11-13
 ### Added
 - New home page designed from J's mockup: hero with an example job card, "How It Works", "Why Joby?", About, FAQ and a dark footer. The copy is accurate: Joby never submits applications, and jobs come from company career pages and job boards (the old "never scraped" claim is gone).
