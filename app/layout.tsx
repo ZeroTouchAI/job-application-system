@@ -5,6 +5,7 @@ import "./globals.css";
 import "./joby.css";
 import "./joby-v4.css";
 import "./landing.css";
+import "./legal.css";
 
 const display = Fraunces({
   subsets: ["latin"],

@@ -254,9 +254,9 @@ export default function LandingPage() {
         <nav aria-label="Footer">
           <Link href="/login">Log in</Link>
           <Link href="/register">Sign up</Link>
-          <a href="https://github.com/ZeroTouchAI/job-application-system" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
       </footer>
     </div>
