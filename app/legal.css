@@ -15,3 +15,6 @@
 .lg-foot nav { display: flex; gap: 20px; }
 .lg-foot small a { font-weight: 700; }
 .au-foot .au-legal a { color: #fff; font-weight: 600; }
+.au-remember { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #3a3665; cursor: pointer; flex-wrap: wrap; }
+.au-remember input { width: 18px; height: 18px; accent-color: #5b43e6; }
+.au-remember small { margin-left: auto; color: #6b6890; font-size: 12.5px; }

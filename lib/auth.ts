@@ -1,4 +1,5 @@
 import type { NextAuthOptions } from "next-auth";
+import { encode as defaultEncode } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
@@ -10,8 +11,19 @@ import { checkRateLimit } from "./rateLimit";
  * self-hosting it. Swap in an OAuth provider later if desired; this is
  * intentionally the simplest thing that works.
  */
+const REMEMBER_SECONDS = 30 * 24 * 60 * 60; // "Remember me" ticked: stay signed in for 30 days
+const SHORT_SECONDS = 24 * 60 * 60; // not ticked: signed out after a day
+
 export const authOptions: NextAuthOptions = {
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: REMEMBER_SECONDS },
+  jwt: {
+    // The sign-in token carries a `remember` flag; unticked sessions get a short life.
+    encode: (params) =>
+      defaultEncode({
+        ...params,
+        maxAge: params.token?.remember === false ? SHORT_SECONDS : params.maxAge ?? REMEMBER_SECONDS,
+      }),
+  },
   pages: { signIn: "/login" },
   providers: [
     CredentialsProvider({
@@ -19,6 +31,7 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        remember: { label: "Remember me", type: "text" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
@@ -42,13 +55,19 @@ export const authOptions: NextAuthOptions = {
         );
         if (!valid) return null;
 
-        return { id: user.id, email: user.email };
+        return { id: user.id, email: user.email, remember: credentials.remember !== "0" } as {
+          id: string;
+          email: string;
+        };
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.id = user.id;
+      if (user) {
+        token.id = user.id;
+        token.remember = (user as { remember?: boolean }).remember !== false;
+      }
       return token;
     },
     async session({ session, token }) {
