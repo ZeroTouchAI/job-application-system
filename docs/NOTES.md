@@ -29,6 +29,8 @@ The system reads each application's questions and stores answers in a reusable *
 - 2026-11-07: v0.3.0. Strict areas: a job shows only if it is in one of the user's search areas (or is remote and the user switched remote on). Passed/unswiped jobs outside areas are pruned (manual workflow, dry run first); sync also prunes unswiped ones. New logo/favicon from J. Profile, Resume and Jobs pages rebuilt in the new design. Applied status removed from the sidebar; Applied stays on Interested.
 - 2026-11-07: "Today's deck 3/10" is the daily swipe cap (`DAILY_DECK_SIZE`, default 10 per rolling 24h), not the number of jobs found.
 
+- 2026-11-13: v0.4.0 merged (whole deck, open details, retention cleanup run). v0.5.0: home and sign-in pages from J's mockup, purple leaf logo (vector favicon + generated iPhone icon). v0.5.1: Privacy, Terms, Contact pages (drafts, owner to review). v0.5.2: Remember me. Left for later: Google sign-in (needs Google OAuth keys), Forgot password (needs an email service).
+
 ## Versioning rule
 Every change bumps `package.json` version and adds a `CHANGELOG.md` entry. The `Version bump check` workflow fails PRs that don't.
 
