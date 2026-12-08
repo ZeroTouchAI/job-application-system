@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,6 +24,7 @@ export default function LoginPage() {
     const result = await signIn("credentials", {
       email,
       password,
+      remember: remember ? "1" : "0",
       redirect: false,
     });
 
@@ -74,6 +76,12 @@ export default function LoginPage() {
           >
             {show ? <EyeOffIcon /> : <EyeIcon />}
           </button>
+        </label>
+
+        <label className="au-remember">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <span>Remember me</span>
+          <small>{remember ? "Stay signed in for 30 days" : "Sign out after a day"}</small>
         </label>
 
         <button type="submit" className="au-submit" disabled={loading}>

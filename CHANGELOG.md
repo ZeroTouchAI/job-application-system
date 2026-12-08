@@ -7,6 +7,10 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.5.2] - 2026-11-13
+### Added
+- "Remember me" on the sign-in page. Ticked (the default): stay signed in for 30 days. Unticked: signed out after a day.
+
 ## [0.5.1] - 2026-11-13
 ### Added
 - Privacy, Terms and Contact pages (plain-language drafts that match what Joby actually stores and does), linked from the home page and the sign-in pages.
@@ -21,7 +25,7 @@ features or visible changes, major for breaking changes to data or behaviour.
 - The leaf is lightened on the dark app sidebar so it stays readable.
 
 ### Not included (needs backend work)
-- "Continue with Google", "Forgot password?" and "Remember me" from the mockup, and Privacy / Terms / Contact pages.
+- "Continue with Google" and "Forgot password?" from the mockup (need Google credentials and an email service).
 
 ## [0.4.0] - 2026-11-09
 ### Added
