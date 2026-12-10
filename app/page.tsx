@@ -49,7 +49,7 @@ const STEPS = [
   {
     n: "2",
     title: "Swipe your matches",
-    text: "Right for interested, left to pass, up for a top pick. Every card shows pay, location and the date it was posted.",
+    text: "Right for interested, left to pass. Every card shows pay, location and the date it was posted.",
   },
   {
     n: "3",
@@ -150,7 +150,6 @@ export default function LandingPage() {
           <Skyline className="lp-hero-sky" />
           <div className="lp-stamp lp-stamp-pass">PASS</div>
           <div className="lp-stamp lp-stamp-like">INTERESTED</div>
-          <div className="lp-stamp lp-stamp-top">TOP PICK</div>
           <div className="lp-card">
             <div className="lp-card-head">
               <JobLogo company="Maple Financial" size={58} />
