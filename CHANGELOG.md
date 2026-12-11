@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.5.3] - 2026-11-14
+### Changed
+- Top Pick is removed everywhere (swipe deck, keyboard, up-swipe, home page). Jobs are now just Pass or Interested.
+- Applied page buttons are colour-coded: Got an interview (purple), Got an offer (green), Move back to Interested (blue).
+
 ## [0.5.2] - 2026-11-13
 ### Added
 - "Remember me" on the sign-in page. Ticked (the default): stay signed in for 30 days. Unticked: signed out after a day.

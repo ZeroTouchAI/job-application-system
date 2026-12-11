@@ -122,7 +122,7 @@ export default function AppliedPage() {
           <div className="jb-job-actions">
             {item.status === "applied" && (
               <button
-                className="jb-btn jb-btn-outline jb-btn-sm"
+                className="jb-btn jb-btn-primary jb-btn-sm"
                 disabled={busyId === item.id}
                 onClick={() => setStatus(item.id, "interview")}
               >
@@ -131,7 +131,7 @@ export default function AppliedPage() {
             )}
             {item.status === "interview" && (
               <button
-                className="jb-btn jb-btn-outline jb-btn-sm"
+                className="jb-btn jb-btn-green jb-btn-sm"
                 disabled={busyId === item.id}
                 onClick={() => setStatus(item.id, "offer")}
               >
@@ -144,7 +144,7 @@ export default function AppliedPage() {
               </a>
             )}
             <button
-              className="jb-btn jb-btn-outline jb-btn-sm"
+              className="jb-btn jb-btn-blue jb-btn-sm"
               disabled={busyId === item.id}
               onClick={() => setStatus(item.id, "queued")}
             >
