@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { JobLogo, LocationLine, MatchRing } from "../components/jobui";
 import { PostedLines } from "../components/JobInfo";
-import { ArrowUpI, BriefcaseI, BulbI, HeartFillI, UndoI, XI } from "../components/jbicons";
+import { BriefcaseI, BulbI, HeartFillI, UndoI, XI } from "../components/jbicons";
 
-type Dir = "right" | "left" | "up";
+type Dir = "right" | "left";
 
 interface Card {
   id: string;
@@ -202,19 +202,19 @@ function Shatter({ fx }: { fx: Fx }) {
 
 const SPARK_COLOURS = ["#fbbf24", "#f472b6", "#ffffff", "#34d399", "#a78bfa", "#fde68a"];
 
-/** Right and up swipes: the card flies off in a burst of stars. */
+/** Right swipe: the card flies off in a burst of stars. */
 function Sparkles({ fx }: { fx: Fx }) {
-  const count = fx.dir === "up" ? 38 : 26;
+  const count = 26;
   const sparks = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
         const angle = rand(0, Math.PI * 2);
-        const dist = rand(90, fx.dir === "up" ? 330 : 260);
+        const dist = rand(90, 260);
         return {
           tx: Math.cos(angle) * dist,
           ty: Math.sin(angle) * dist - 30,
           rot: rand(-180, 180),
-          size: rand(10, fx.dir === "up" ? 30 : 24),
+          size: rand(10, 24),
           delay: rand(0, 160),
           colour: SPARK_COLOURS[i % SPARK_COLOURS.length],
         };
@@ -350,7 +350,7 @@ export default function DeckPage() {
 
       // A short buzz on phones that support it: longer for a top pick.
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        navigator.vibrate(dir === "up" ? [18, 40, 18] : dir === "right" ? 14 : 8);
+        navigator.vibrate(dir === "right" ? 14 : 8);
       }
 
       setFx({ key: Date.now(), dir, card: top, dx, dy });
@@ -360,7 +360,7 @@ export default function DeckPage() {
       setMore(false);
       setSwipedToday((n) => n + 1);
       setLeft((n) => Math.max(0, n - 1));
-      setToast(dir === "left" ? "" : dir === "up" ? "Top pick saved." : "Saved to Interested.");
+      setToast(dir === "left" ? "" : "Saved to Interested.");
 
       fetch("/api/swipe", {
         method: "POST",
@@ -437,7 +437,6 @@ export default function DeckPage() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
       if (e.key === "ArrowRight") commit("right");
       else if (e.key === "ArrowLeft") commit("left");
-      else if (e.key === "ArrowUp") commit("up");
       else if (e.key.toLowerCase() === "z") undo();
     }
     window.addEventListener("keydown", onKey);
@@ -462,8 +461,7 @@ export default function DeckPage() {
   function onPointerUp() {
     if (!dragging) return;
     setDragging(false);
-    if (dy < -THRESHOLD && Math.abs(dy) > Math.abs(dx)) commit("up");
-    else if (dx > THRESHOLD) commit("right");
+    if (dx > THRESHOLD) commit("right");
     else if (dx < -THRESHOLD) commit("left");
     else {
       setDx(0);
@@ -471,10 +469,8 @@ export default function DeckPage() {
     }
   }
 
-  const vertical = Math.abs(dy) > Math.abs(dx);
-  const likeOp = vertical ? 0 : clamp01(dx / 90);
-  const nopeOp = vertical ? 0 : clamp01(-dx / 90);
-  const topOp = vertical ? clamp01(-dy / 90) : 0;
+  const likeOp = clamp01(dx / 90);
+  const nopeOp = clamp01(-dx / 90);
   const total = swipedToday + left;
   const ringPct = total > 0 ? Math.min(1, swipedToday / total) : 0;
   const limitReached = cap > 0 && swipedToday >= cap;
@@ -582,7 +578,6 @@ export default function DeckPage() {
 
                   <div className="jb-stamp jb-stamp-like" style={{ opacity: likeOp }}>INTERESTED</div>
                   <div className="jb-stamp jb-stamp-nope" style={{ opacity: nopeOp }}>PASS</div>
-                  <div className="jb-stamp jb-stamp-top" style={{ opacity: topOp }}>TOP PICK</div>
                 </div>
               </>
             )}
@@ -591,10 +586,6 @@ export default function DeckPage() {
           </div>
 
           <div className="jb-act-col jb-act-right">
-            <button type="button" className="jb-act jb-act-top" aria-label="Mark as top pick" disabled={!card} onClick={() => commit("up")}>
-              <ArrowUpI width={30} height={30} strokeWidth={3} />
-            </button>
-            <span className="jb-act-label jb-gold">Top Pick</span>
             <button type="button" className="jb-act jb-act-like" aria-label="Interested in this job" disabled={!card} onClick={() => commit("right")}>
               <HeartFillI width={30} height={30} />
             </button>
@@ -607,7 +598,7 @@ export default function DeckPage() {
             <UndoI width={16} height={16} /> Undo
           </button>
           <span className="jb-pill jb-pill-count">{left} left</span>
-          <span className="jb-pill jb-pill-keys">Keyboard: ← → ↑</span>
+          <span className="jb-pill jb-pill-keys">Keyboard: ← →</span>
         </div>
         <div className="jb-toast" aria-live="polite">
           {toast}
