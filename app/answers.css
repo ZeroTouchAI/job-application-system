@@ -1,0 +1,12 @@
+/* Saved Answers page */
+.an-list { display: flex; flex-direction: column; gap: 16px; }
+.an-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.an-head label { margin: 0; }
+.an-tools { display: inline-flex; align-items: center; gap: 12px; }
+.an-link { border: 0; background: none; padding: 0; color: var(--jb-purple); font-weight: 700; font-size: 13px; cursor: pointer; }
+.an-link:disabled { opacity: 0.4; cursor: default; }
+.an-del { color: #b42318; display: inline-flex; }
+.an-item textarea { min-height: 64px; }
+.an-add { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--jb-line); }
+.an-add input { flex: 1 1 280px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--jb-line); background: var(--jb-field); color: var(--jb-ink); font: inherit; font-size: 14px; min-width: 0; }
+.an-add input:focus { outline: 0; border-color: var(--jb-purple-2); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2); }
