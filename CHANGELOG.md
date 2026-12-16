@@ -7,6 +7,12 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.6.0] - 2026-11-14
+### Added
+- Saved Answers page (`/answers`): answer the questions applications keep asking (expected salary, work authorization, sponsorship, notice period, relocation, work arrangement, commute, shifts, years of experience, how you heard about the job, references, languages) once, add your own questions, and copy any answer into an application. Linked from the Interested page. Joby never fills or submits a form for you.
+- `GET`/`PUT /api/answers` and a new `CriteriaAnswer` table (additive, applied by `prisma db push` on build).
+- Next (part 2): show these answers on each job, and fill in the ones a job asks that you haven't answered yet.
+
 ## [0.5.3] - 2026-11-14
 ### Changed
 - Top Pick is removed everywhere (swipe deck, keyboard, up-swipe, home page). Jobs are now just Pass or Interested.
