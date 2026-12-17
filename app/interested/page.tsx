@@ -79,6 +79,9 @@ export default function InterestedPage() {
   return (
     <div>
       <div className="jb-page-head">
+        <Link href="/answers" className="jb-btn jb-btn-outline jb-btn-sm" style={{ float: "right" }}>
+          Saved answers
+        </Link>
         <h1>Interested Jobs</h1>
         <p>
           These are the jobs you&apos;re interested in. Generate your documents, finish the

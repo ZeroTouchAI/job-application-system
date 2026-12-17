@@ -23,6 +23,7 @@ model User {
   profile        Profile?
   applications    Application[]
   searchCriteria  SearchCriteria[]
+  answers         CriteriaAnswer[]
 }
 
 /// One saved job search. A user can have several of these at once
@@ -144,4 +145,21 @@ model Application {
 
   @@unique([userId, jobPostingId])
   @@index([userId, swipedAt])
+}
+
+/// Reusable answers to common application questions (expected salary, work
+/// authorization, notice period...). Entered once, reused for every job.
+model CriteriaAnswer {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  key       String   // canonical key, e.g. "expected_salary", or "custom_<slug>"
+  label     String   // the question as shown
+  value     String   // the user's answer
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
 }
