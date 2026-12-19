@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.6.1] - 2026-11-14
+### Added
+- "Saved answers" button on every Interested job: opens your saved answers over the job with a Copy button on each, so you can paste them into the employer's form without leaving the page. The page-level link is now "Edit saved answers".
+- The Privacy page now mentions the saved answers you choose to store.
+
 ## [0.6.0] - 2026-11-14
 ### Added
 - Saved Answers page (`/answers`): answer the questions applications keep asking (expected salary, work authorization, sponsorship, notice period, relocation, work arrangement, commute, shifts, years of experience, how you heard about the job, references, languages) once, add your own questions, and copy any answer into an application. Linked from the Interested page. Joby never fills or submits a form for you.

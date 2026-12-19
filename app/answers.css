@@ -10,3 +10,13 @@
 .an-add { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--jb-line); }
 .an-add input { flex: 1 1 280px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--jb-line); background: var(--jb-field); color: var(--jb-ink); font: inherit; font-size: 14px; min-width: 0; }
 .an-add input:focus { outline: 0; border-color: var(--jb-purple-2); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2); }
+
+/* Saved answers panel on the Interested page */
+.an-modal { max-width: 560px; max-height: 86vh; overflow-y: auto; }
+.an-modal-sub { margin: 0 0 14px; color: var(--jb-muted, #6b6890); font-size: 13.5px; }
+.an-modal-list { display: flex; flex-direction: column; gap: 10px; }
+.an-modal-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--jb-soft, #eeeaff); }
+.an-modal-label { grid-column: 1; font-size: 12.5px; font-weight: 700; color: var(--jb-muted, #6b6890); }
+.an-modal-value { grid-column: 1; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+.an-modal-item .jb-btn { grid-column: 2; grid-row: 1 / span 2; }
+.an-modal-foot { margin-top: 14px; }
