@@ -5,6 +5,7 @@ import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
 import { useMaterials } from "../components/materials";
+import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
 
 interface Item {
@@ -31,6 +32,7 @@ export default function InterestedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [answersFor, setAnswersFor] = useState<Item | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -80,7 +82,7 @@ export default function InterestedPage() {
     <div>
       <div className="jb-page-head">
         <Link href="/answers" className="jb-btn jb-btn-outline jb-btn-sm" style={{ float: "right" }}>
-          Saved answers
+          Edit saved answers
         </Link>
         <h1>Interested Jobs</h1>
         <p>
@@ -147,6 +149,9 @@ export default function InterestedPage() {
             ) : (
               <span className="jb-muted">No apply link listed</span>
             )}
+            <button className="jb-btn jb-btn-outline" onClick={() => setAnswersFor(item)}>
+              Saved answers
+            </button>
             <button
               className="jb-btn jb-btn-green"
               disabled={busyId === item.id}
@@ -164,6 +169,10 @@ export default function InterestedPage() {
           </div>
         </article>
       ))}
+
+      {answersFor && (
+        <AnswersModal jobTitle={answersFor.title} company={answersFor.company} onClose={() => setAnswersFor(null)} />
+      )}
 
       {materials.modal}
     </div>
