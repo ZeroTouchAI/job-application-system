@@ -16,6 +16,7 @@ export default function PrivacyPage() {
         <li>Details you enter: name, address, city, phone number and LinkedIn ID.</li>
         <li>The resume or profile text you paste, and the roles, skills and certifications Joby reads from it.</li>
         <li>Your saved searches: job titles, areas and whether remote jobs are included.</li>
+        <li>Answers to common application questions that you choose to save, such as expected salary or work authorization. You can clear any answer at any time.</li>
         <li>Jobs Joby finds for you, and what you do with them: interested, passed, applied, interview or offer.</li>
         <li>The resumes and cover letters you generate are made for you to download. Joby keeps the records of what was generated for each job.</li>
       </ul>
