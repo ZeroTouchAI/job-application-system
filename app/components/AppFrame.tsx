@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { InFrameContext } from "./frameContext";
+import MoreFromMakers from "./MoreFromMakers";
 import { useMaterials } from "./materials";
 import { formatAreas } from "../../lib/areas";
 import { careerSummary, roleSpan } from "../../lib/resumeStats";
@@ -50,7 +51,7 @@ interface Stats {
   passed: number;
   applied: number;
   interview: number;
-  offer: number;
+  daily?: { date: string; found: number }[];
 }
 
 interface Current {
@@ -64,8 +65,8 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", match: ["/dashboard", "/deck"], Icon: HomeI },
   { href: "/list", label: "List view", match: ["/list"], Icon: ListI },
   { href: "/interested", label: "Interested", match: ["/interested", "/queue"], Icon: HeartI },
-  { href: "/applied", label: "Applied", match: ["/applied"], Icon: CheckI },
   { href: "/passed", label: "Passed", match: ["/passed"], Icon: BanI },
+  { href: "/applied", label: "Applied", match: ["/applied"], Icon: CheckI },
   { href: "/jobs", label: "Add/Edit Jobs", match: ["/jobs"], Icon: BriefcaseI },
 ];
 
@@ -73,8 +74,8 @@ const TABS = [
   { href: "/dashboard", label: "Swipe", Icon: HomeI },
   { href: "/list", label: "List", Icon: ListI },
   { href: "/interested", label: "Interested", Icon: HeartI },
-  { href: "/applied", label: "Applied", Icon: CheckI },
   { href: "/passed", label: "Passed", Icon: BanI },
+  { href: "/applied", label: "Applied", Icon: CheckI },
 ];
 
 /** Pages call this after a swipe or status change so the sidebars update now. */
@@ -108,21 +109,47 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
   const steps = [
     { label: "Found", n: stats?.found },
     { label: "Interested", n: stats?.interested },
+    { label: "Passed", n: stats?.passed },
     { label: "Applied", n: stats?.applied },
     { label: "Interview", n: stats?.interview },
-    { label: "Offer", n: stats?.offer },
   ];
+  const daily = stats?.daily || [];
+  const peak = Math.max(1, ...daily.map((d) => d.found));
+  const dayName = (iso: string) =>
+    new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   return (
-    <div className="jb-pipe" aria-label="Your pipeline">
-      {steps.map((st) => (
-        <div className="jb-pipe-step" key={st.label}>
-          <b>
-            <CountUp value={st.n} />
-          </b>
-          <span>{st.label}</span>
-          <i style={{ "--w": `${found > 0 && st.n ? Math.max(6, Math.round((st.n / found) * 100)) : 0}%` } as React.CSSProperties} />
+    <div className="jb-pipe-wrap" aria-label="Your pipeline">
+      <div className="jb-pipe">
+        {steps.map((st) => (
+          <div className="jb-pipe-step" key={st.label}>
+            <b>
+              <CountUp value={st.n} />
+            </b>
+            <span>{st.label}</span>
+            <i style={{ "--w": `${found > 0 && st.n ? Math.max(6, Math.round((st.n / found) * 100)) : 0}%` } as React.CSSProperties} />
+          </div>
+        ))}
+      </div>
+      {daily.length > 0 && (
+        <div className="jb-daily">
+          <div className="jb-daily-head">
+            <span>New jobs per day</span>
+            <small>last 14 days &middot; {daily.reduce((n, d) => n + d.found, 0)} total</small>
+          </div>
+          <div className="jb-daily-bars">
+            {daily.map((d, i) => (
+              <div
+                key={d.date}
+                className={`jb-daily-bar${i === daily.length - 1 ? " today" : ""}`}
+                title={`${dayName(d.date)}: ${d.found} new`}
+              >
+                <i style={{ "--h": `${d.found ? Math.max(8, Math.round((d.found / peak) * 100)) : 0}%` } as React.CSSProperties} />
+                {d.found > 0 && <b>{d.found}</b>}
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }
@@ -232,6 +259,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
     { label: "Interested", value: stats?.interested, href: "/interested", Icon: HeartFillI, tone: "green" },
     { label: "Passed", value: stats?.passed, href: "/passed", Icon: BanI, tone: "red" },
     { label: "Applied", value: stats?.applied, href: "/applied", Icon: CheckI, tone: "ok" },
+    { label: "Interview", value: stats?.interview, href: "/applied", Icon: SparkleI, tone: "amber" },
   ];
 
   return (
@@ -448,6 +476,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             ZeroTouchAI.com
           </a>
           <span className="jb-version">v{VERSION}</span>
+          <MoreFromMakers />
         </footer>
       </div>
 

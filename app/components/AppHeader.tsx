@@ -18,6 +18,7 @@ const NAV: { href: string; label: string; match: string[] }[] = [
   { href: "/profile", label: "Add/Edit Resume", match: ["/profile"] },
   { href: "/interested", label: "Interested", match: ["/interested", "/queue"] },
   { href: "/passed", label: "Passed", match: ["/passed"] },
+  { href: "/applied", label: "Applied", match: ["/applied"] },
   { href: "/jobs", label: "Add/Edit Jobs", match: ["/jobs"] },
 ];
 

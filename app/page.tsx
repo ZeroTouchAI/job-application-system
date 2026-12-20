@@ -11,6 +11,7 @@ import {
   SwipeIcon,
   TargetIcon,
 } from "./components/authicons";
+import MoreFromMakers from "./components/MoreFromMakers";
 import { BriefcaseI, BulbI } from "./components/jbicons";
 
 const WHY = [
@@ -250,6 +251,7 @@ export default function LandingPage() {
             ZeroTouchAI.com
           </a>
         </small>
+        <MoreFromMakers />
         <nav aria-label="Footer">
           <Link href="/login">Log in</Link>
           <Link href="/register">Sign up</Link>

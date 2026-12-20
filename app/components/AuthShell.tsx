@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MoreFromMakers from "./MoreFromMakers";
 import Skyline from "./Skyline";
 
 /** The shared sign-in / sign-up layout: sky gradient, skyline, logo, card, footer. */
@@ -38,6 +39,7 @@ export default function AuthShell({
             ZeroTouchAI.com
           </a>
         </small>
+        <MoreFromMakers />
       </footer>
     </div>
   );

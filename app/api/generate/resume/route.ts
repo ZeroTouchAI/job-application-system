@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { friendlyGenerationError } from "../../../../lib/engine/groq";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
@@ -6,6 +7,9 @@ import { generateResume } from "../../../../lib/engine/generateResume";
 import { auditResume } from "../../../../lib/engine/truthAudit";
 import { buildResumeDocx } from "../../../../lib/docx/docxBuilder";
 import type { Profile, JobPostingAnalysis } from "../../../../lib/profileSchema";
+
+// Groq can ask us to wait ~30 s on the free tier; allow for one wait + retry.
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -58,7 +62,13 @@ export async function POST(req: NextRequest) {
     rawText: application.jobPosting.rawText,
   };
 
-  const resume = await generateResume(profile, posting);
+  let resume;
+  try {
+    resume = await generateResume(profile, posting);
+  } catch (e) {
+    console.error("resume generation failed:", e);
+    return NextResponse.json({ error: friendlyGenerationError(e, "resume") }, { status: 503 });
+  }
   const auditResults = auditResume(profile, resume);
 
   const flaggedCount = auditResults.filter((r) => r.status === "flagged").length;

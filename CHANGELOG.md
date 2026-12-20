@@ -7,6 +7,17 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.7.0] - 2026-12-20
+### Fixed
+- Generating a resume failed with "Something went wrong". The resume and cover letter were requested back to back, and together they went over Groq's free limit of 8,000 tokens a minute, so Groq refused the cover letter and the server crashed instead of explaining. Now: Groq calls share one helper (`lib/engine/groq.ts`) that waits and retries once when Groq says "try again in N seconds"; the cover letter uses the smaller `openai/gpt-oss-20b` (its own free limit, override with `GROQ_COVER_MODEL`); the generate routes return a clear message and allow 60 seconds; and if only the cover letter fails you still get the resume.
+- The "Include remote jobs" switch on Add/Edit Jobs sat on its own line above its label; it now sits beside it.
+### Changed
+- Interested jobs: buttons are now Generate Resume, Generate Resume + Cover Letter, Open Application, Mark as Applied, Saved Answers, Remove. Open Application is blue and Saved Answers amber, and on a computer Open Application opens the employer's form in a window on the right half of the screen, beside Joby.
+- Top menu order: Dashboard, List view, Interested, Passed, Applied, Add/Edit Jobs (same on the phone tab bar).
+- The bar under the menu shows Found, Interested, Passed, Applied, Interview (Offer removed) and a "new jobs per day" chart for the last 14 days (`daily` in `GET /api/stats`). The sidebar Overview adds Interview.
+### Added
+- "More from the makers" links to the owner's other free projects under "Powered by" in every footer.
+
 ## [0.6.1] - 2026-11-14
 ### Added
 - "Saved answers" button on every Interested job: opens your saved answers over the job with a Copy button on each, so you can paste them into the employer's form without leaving the page. The page-level link is now "Edit saved answers".

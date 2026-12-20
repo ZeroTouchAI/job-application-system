@@ -1457,3 +1457,7 @@ button {
     display: none;
   }
 }
+
+/* "More from the makers" links under every footer's "Powered by". */
+.more-makers { display: block; flex-basis: 100%; margin-top: 6px; font-size: 12px; line-height: 1.7; text-align: center; opacity: 0.85; }
+.more-makers a { font-weight: 600; white-space: nowrap; }

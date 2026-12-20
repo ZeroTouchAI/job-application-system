@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MoreFromMakers from "./MoreFromMakers";
 
 /** Plain page frame for the Privacy, Terms and Contact pages. */
 export default function LegalShell({
@@ -38,6 +39,7 @@ export default function LegalShell({
             ZeroTouchAI.com
           </a>
         </small>
+        <MoreFromMakers />
       </footer>
     </div>
   );

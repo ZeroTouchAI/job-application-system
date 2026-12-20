@@ -1,18 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { groqJson } from "./groq";
 import type { Profile, JobPostingAnalysis } from "../profileSchema";
-
-/**
- * Uses Groq's free, OpenAI-compatible API (https://api.groq.com/openai/v1)
- * instead of a paid provider: no credit card required to get a key at
- * console.groq.com. Swappable later for any other OpenAI-compatible
- * provider by changing GROQ_BASE_URL/GROQ_MODEL.
- */
-const GROQ_BASE_URL = process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
-// gpt-oss-120b is Groq's current recommended flagship text model (as of
-// mid-2026): strong instruction-following for structured JSON output,
-// which matters for the citation format the truth audit depends on.
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 export interface GeneratedBullet {
   text: string;
@@ -49,36 +38,11 @@ export async function generateResume(
 ): Promise<GeneratedResume> {
   const systemPrompt = await loadSystemPrompt();
 
-  const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      max_tokens: 4096,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: systemPrompt },
-        {
-          role: "user",
-          content: JSON.stringify({ profile, jobPosting: posting }),
-        },
-      ],
-    }),
+  const content = await groqJson({
+    system: systemPrompt,
+    user: JSON.stringify({ profile, jobPosting: posting }),
+    maxTokens: 4096,
   });
-
-  if (!res.ok) {
-    const errBody = await res.text();
-    throw new Error(`Groq API error: ${res.status} ${errBody}`);
-  }
-
-  const json = await res.json();
-  const content: string | undefined = json.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("No content in Groq response");
-  }
 
   const cleaned = content.replace(/```json|```/g, "").trim();
   const parsed = JSON.parse(cleaned) as GeneratedResume;

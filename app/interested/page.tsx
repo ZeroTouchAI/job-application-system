@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
-import { useMaterials } from "../components/materials";
+import { openApplication, useMaterials } from "../components/materials";
 import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
 
@@ -127,37 +127,46 @@ export default function InterestedPage() {
             </div>
           </div>
           <div className="jb-job-actions">
-            <button
-              className="jb-btn jb-btn-primary"
-              disabled={materials.generatingId === item.id}
-              onClick={() => materials.generate(item)}
-            >
-              {materials.generatingId === item.id
-                ? "Generating..."
-                : item.status === "drafted"
-                ? "Regenerate Resume + Cover Letter"
-                : "Generate Resume + Cover Letter"}
-            </button>
+            {(() => {
+              const busy = materials.generatingId === item.id;
+              const again = item.status === "drafted" ? "Regenerate" : "Generate";
+              return (
+                <>
+                  <button className="jb-btn jb-btn-primary" disabled={busy} onClick={() => materials.generate(item, false)}>
+                    {busy && !materials.withCover ? "Generating..." : `${again} Resume`}
+                  </button>
+                  <button className="jb-btn jb-btn-primary" disabled={busy} onClick={() => materials.generate(item, true)}>
+                    {busy && materials.withCover ? "Generating..." : `${again} Resume + Cover Letter`}
+                  </button>
+                </>
+              );
+            })()}
             {item.applyEmail ? (
-              <a className="jb-btn jb-btn-outline" href={`mailto:${item.applyEmail}`}>
+              <a className="jb-btn jb-btn-blue" href={`mailto:${item.applyEmail}`}>
                 Email Them
               </a>
             ) : item.applyUrl ? (
-              <a className="jb-btn jb-btn-outline" href={item.applyUrl} target="_blank" rel="noreferrer">
+              <a
+                className="jb-btn jb-btn-blue"
+                href={item.applyUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => openApplication(item.applyUrl!, e)}
+              >
                 Open Application
               </a>
             ) : (
               <span className="jb-muted">No apply link listed</span>
             )}
-            <button className="jb-btn jb-btn-outline" onClick={() => setAnswersFor(item)}>
-              Saved answers
-            </button>
             <button
               className="jb-btn jb-btn-green"
               disabled={busyId === item.id}
               onClick={() => setStatus(item.id, "applied")}
             >
               Mark as Applied
+            </button>
+            <button className="jb-btn jb-btn-amber" onClick={() => setAnswersFor(item)}>
+              Saved Answers
             </button>
             <button
               className="jb-btn jb-btn-outline jb-btn-danger"
