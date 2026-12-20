@@ -7,6 +7,7 @@ import { JobLogo, LocationLine } from "../components/jobui";
 import { openApplication, useMaterials } from "../components/materials";
 import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
+import { PostedLines } from "../components/JobInfo";
 
 interface Item {
   id: string;
@@ -25,6 +26,10 @@ interface Item {
   salaryText: string | null;
   logoUrl: string | null;
   workMode: string | null;
+  postedAt: string;
+  postedExact?: boolean;
+  addedAt?: string;
+  savedAt: string;
 }
 
 export default function InterestedPage() {
@@ -124,6 +129,7 @@ export default function InterestedPage() {
                   {item.matchScore}% match · {item.applyModeLabel} · {item.sourceLabel}
                 </span>
               </div>
+              <PostedLines card={item} savedAt={item.savedAt} />
             </div>
           </div>
           <div className="jb-job-actions">

@@ -7,6 +7,13 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.8.1] - 2026-12-20
+### Changed
+- Keys moved off the Profile page to their own API Keys page (`/keys`), opened from a button above Log Out.
+- The sidebar Overview is gone (the bar at the top shows the same numbers); Job Search now sits at the top of the sidebar.
+- The stats bar and "new jobs per day" chart now show on every page, with the day of the month under each bar.
+- Interested jobs show when the job was posted, when it was added to Joby, and when you saved it.
+
 ## [0.8.0] - 2026-12-20
 ### Changed
 - Joby no longer uses the owner's Groq or Apify keys for anyone. Each person adds their own on the Profile page, under "Your keys": a free Groq key (needed to read a resume and write resumes and cover letters) and, optionally, an Apify token (adds Indeed and LinkedIn jobs, covered by Apify's free $5 a month). Keys are checked with the service before saving, stored encrypted (AES-256-GCM, key derived from `NEXTAUTH_SECRET`), and only the last 4 characters are ever shown.

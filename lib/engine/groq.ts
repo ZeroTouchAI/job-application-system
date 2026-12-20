@@ -43,7 +43,7 @@ export async function groqJson(opts: {
       }
       throw new GroqBusyError(`Groq rate limit: ${text}`);
     }
-    if (res.status === 401) throw new MissingKeyError("Groq rejected your key. Check it on your Profile page (Profile > Your keys).");
+    if (res.status === 401) throw new MissingKeyError("Groq rejected your key. Check it on the API Keys page.");
     if (!res.ok) throw new Error(`Groq API error: ${res.status} ${await res.text()}`);
     const json = await res.json();
     const content: string | undefined = json.choices?.[0]?.message?.content;

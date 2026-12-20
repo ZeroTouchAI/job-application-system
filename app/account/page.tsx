@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { refreshFrame } from "../components/AppFrame";
-import KeysPanel from "./KeysPanel";
 
 export default function AccountPage() {
   const { data: session } = useSession();
@@ -132,7 +131,6 @@ export default function AccountPage() {
           </>
         )}
       </div>
-      <KeysPanel />
     </div>
   );
 }

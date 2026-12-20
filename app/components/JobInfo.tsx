@@ -41,7 +41,7 @@ function ago(iso: string): string {
 }
 
 /** Posted date from the employer (when known) and the date Joby added it. */
-export function PostedLines({ card }: { card: InfoCard }) {
+export function PostedLines({ card, savedAt }: { card: Pick<InfoCard, "postedAt" | "postedExact" | "addedAt">; savedAt?: string }) {
   const exact = card.postedExact !== false;
   return (
     <div className="jb-posted">
@@ -49,6 +49,7 @@ export function PostedLines({ card }: { card: InfoCard }) {
         {exact ? `Posted ${fmtDate(card.postedAt)} (${ago(card.postedAt)})` : "Posted date not listed"}
       </span>
       {card.addedAt && <span>Added to Joby {fmtDate(card.addedAt)}</span>}
+      {savedAt && <span>You saved it {fmtDate(savedAt)} ({ago(savedAt)})</span>}
     </div>
   );
 }

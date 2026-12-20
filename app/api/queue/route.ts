@@ -56,6 +56,7 @@ export async function GET(req: Request) {
       applyUrl: a.jobPosting.applyUrl,
       applyEmail: a.jobPosting.applyEmail,
       appliedAt: a.appliedAt ? a.appliedAt.toISOString() : null,
+      savedAt: (a.swipedAt ?? a.createdAt).toISOString(),
       ...cardExtras(a.jobPosting),
     };
   });

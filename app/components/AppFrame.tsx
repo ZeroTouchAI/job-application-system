@@ -134,7 +134,9 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
         <div className="jb-daily">
           <div className="jb-daily-head">
             <span>New jobs per day</span>
-            <small>last 14 days &middot; {daily.reduce((n, d) => n + d.found, 0)} total</small>
+            <small>
+              {dayName(daily[0].date)} to today &middot; {daily.reduce((n, d) => n + d.found, 0)} total
+            </small>
           </div>
           <div className="jb-daily-bars">
             {daily.map((d, i) => (
@@ -146,6 +148,13 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
                 <i style={{ "--h": `${d.found ? Math.max(8, Math.round((d.found / peak) * 100)) : 0}%` } as React.CSSProperties} />
                 {d.found > 0 && <b>{d.found}</b>}
               </div>
+            ))}
+          </div>
+          <div className="jb-daily-days" aria-hidden="true">
+            {daily.map((d, i) => (
+              <span key={d.date} className={i === daily.length - 1 ? "today" : ""}>
+                {Number(d.date.slice(8))}
+              </span>
             ))}
           </div>
         </div>
@@ -246,7 +255,6 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
   }, [loadStats]);
 
   const onDashboard = pathname === "/dashboard" || pathname === "/deck";
-  const showPipeline = onDashboard || pathname === "/interested" || pathname === "/applied";
   const skills = (profile?.technicalSkills || []).flatMap((c) => c.items);
   const isActive = (m: string[]) => m.some((x) => pathname === x || pathname.startsWith(x + "/"));
   const initials = initialsOf(profile?.fullName);
@@ -284,21 +292,6 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           <PencilI width={14} height={14} /> Edit Profile
         </Link>
 
-        <div className="jb-side-title">Overview</div>
-        <div className="jb-ov">
-          {overview.map((o) => (
-            <Link href={o.href} className="jb-ov-row" key={o.label}>
-              <span className={`jb-ov-ico jb-tone-${o.tone}`}>
-                <o.Icon width={15} height={15} />
-              </span>
-              <span className="jb-ov-label">{o.label}</span>
-              <span className="jb-ov-count">
-                <CountUp value={o.value} />
-              </span>
-            </Link>
-          ))}
-        </div>
-
         <div className="jb-side-title">Job Search</div>
         <div className="jb-ov">
           {criteria.length === 0 && (
@@ -320,6 +313,9 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           ))}
         </div>
 
+        <Link href="/keys" className={`jb-ghost-btn jb-keys-btn${isActive(["/keys"]) ? " on" : ""}`}>
+          <SparkleI width={14} height={14} /> API Keys
+        </Link>
         <button className="jb-logout" onClick={() => signOut({ callbackUrl: "/login" })}>
           <LogoutI width={16} height={16} /> Log Out
         </button>
@@ -360,7 +356,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
               <Link href="/jobs">Edit Jobs</Link>
               <Link href="/profile">Edit Resume</Link>
             </div>
-            {showPipeline && <PipelineStrip stats={stats} />}
+            <PipelineStrip stats={stats} />
             <InFrameContext.Provider value={true}>{children}</InFrameContext.Provider>
           </main>
 

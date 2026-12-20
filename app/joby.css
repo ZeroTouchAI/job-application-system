@@ -371,6 +371,10 @@
 .jb-daily-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 56px; align-items: end; }
 .jb-daily-bar { position: relative; height: 100%; display: flex; align-items: flex-end; border-radius: 5px; background: var(--jb-track); }
 .jb-daily-bar i { display: block; width: 100%; height: var(--h, 0%); border-radius: 5px; background: linear-gradient(180deg, #7c5cff, #5b43e6); transition: height 0.7s ease; }
+.jb-daily-days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 4px; }
+.jb-daily-days span { text-align: center; font-size: 10.5px; font-weight: 600; color: var(--jb-muted); }
+.jb-daily-days span.today { color: #16a34a; font-weight: 800; }
+.jb-keys-btn { margin-top: auto; margin-bottom: 8px; }
 .jb-daily-bar.today i { background: linear-gradient(180deg, #4ade80, #16a34a); }
 .jb-daily-bar b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 10px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
 .jb-pipe-step { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

@@ -86,11 +86,9 @@ export default function KeysPanel() {
   );
 
   return (
-    <div className="jb-panel" style={{ marginTop: 18 }}>
-      <h2 style={{ marginTop: 0 }}>Your keys</h2>
+    <div className="jb-panel">
       <p className="jb-muted" style={{ marginTop: 0 }}>
-        Joby is free because it runs on your own free accounts. Your keys are stored encrypted and only
-        used for your account.
+        Your keys are stored encrypted and only used for your account.
       </p>
       {msg && <div className={msg.ok ? "jb-notice" : "jb-error"}>{msg.text}</div>}
       <div className="jb-form-grid">

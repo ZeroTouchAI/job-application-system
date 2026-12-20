@@ -38,6 +38,6 @@ export class MissingKeyError extends Error {}
 export async function userGroqKey(userId: string): Promise<string> {
   const u = await db.user.findUnique({ where: { id: userId }, select: { groqApiKey: true } });
   const key = decryptKey(u?.groqApiKey);
-  if (!key) throw new MissingKeyError("Add your free Groq key on your Profile page first (Profile > Your keys).");
+  if (!key) throw new MissingKeyError("Add your free Groq key on the API Keys page first (button above Log Out).");
   return key;
 }
