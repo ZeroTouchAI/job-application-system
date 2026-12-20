@@ -24,7 +24,7 @@ To keep this project free, legal, and safe to self-host, it deliberately does
 
 - Scrape LinkedIn *profiles*, or any site that forbids scraping, by default.
   The optional Indeed/LinkedIn **job-posting** source (Apify, off unless
-  `APIFY_TOKEN` is set) is the owner's deliberate exception; see
+  a user adds their own Apify token on the Profile page) is an opt-in exception; see
   [`docs/scraping-policy.md`](./docs/scraping-policy.md) before enabling it.
 - Discover or guess personal/hiring-manager email addresses via third-party
   "contact enrichment" APIs (Apollo, RocketReach, etc.).
@@ -81,7 +81,7 @@ product spec.
 ## Getting started
 
 ```bash
-cp .env.example .env        # fill in DATABASE_URL, GROQ_API_KEY, NEXTAUTH_SECRET
+cp .env.example .env        # fill in DATABASE_URL, NEXTAUTH_SECRET (users add their own Groq key in the app)
 npm install
 npx prisma migrate dev
 npm run dev

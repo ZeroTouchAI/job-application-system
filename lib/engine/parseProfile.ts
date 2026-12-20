@@ -1,9 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Profile } from "../profileSchema";
+import { groqJson } from "./groq";
 
-const GROQ_BASE_URL = process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 let systemPromptCache: string | null = null;
 async function loadSystemPrompt(): Promise<string> {
@@ -28,7 +27,7 @@ export interface ParseProfileResult {
  * happens later, in the resume-generation step, against the user's
  * explicit direction and a specific job posting.
  */
-export async function parseProfileText(rawText: string): Promise<ParseProfileResult> {
+export async function parseProfileText(rawText: string, apiKey: string): Promise<ParseProfileResult> {
   if (!rawText || rawText.trim().length < 40) {
     return {
       error:
@@ -38,33 +37,7 @@ export async function parseProfileText(rawText: string): Promise<ParseProfileRes
 
   const systemPrompt = await loadSystemPrompt();
 
-  const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      max_tokens: 4096,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: rawText },
-      ],
-    }),
-  });
-
-  if (!res.ok) {
-    const errBody = await res.text();
-    throw new Error(`Groq API error: ${res.status} ${errBody}`);
-  }
-
-  const json = await res.json();
-  const content: string | undefined = json.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("No content in Groq response");
-  }
+  const content = await groqJson({ apiKey, system: systemPrompt, user: rawText, maxTokens: 4096 });
 
   const cleaned = content.replace(/```json|```/g, "").trim();
 

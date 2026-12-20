@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { friendlyGenerationError } from "../../../../lib/engine/groq";
+import { userGroqKey } from "../../../../lib/userKeys";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   let resume;
   try {
-    resume = await generateResume(profile, posting);
+    resume = await generateResume(profile, posting, await userGroqKey(userId));
   } catch (e) {
     console.error("resume generation failed:", e);
     return NextResponse.json({ error: friendlyGenerationError(e, "resume") }, { status: 503 });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { friendlyGenerationError } from "../../../../lib/engine/groq";
+import { userGroqKey } from "../../../../lib/userKeys";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
 
   let letter;
   try {
-    letter = await generateCoverLetter(profile, posting);
+    letter = await generateCoverLetter(profile, posting, await userGroqKey(userId));
   } catch (e) {
     console.error("cover letter generation failed:", e);
     return NextResponse.json({ error: friendlyGenerationError(e, "cover letter") }, { status: 503 });

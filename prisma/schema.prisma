@@ -13,6 +13,10 @@ model User {
   passwordHash  String
   createdAt     DateTime  @default(now())
 
+  /// The user's own keys, encrypted (lib/userKeys.ts). Joby never uses the owner's.
+  groqApiKey    String?
+  apifyToken    String?
+
   syncFrequencyDays Int      @default(3)
 
   /// How many new matches the most recent sync run created for this user

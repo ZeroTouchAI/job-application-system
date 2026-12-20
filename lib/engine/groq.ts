@@ -7,6 +7,8 @@
 const GROQ_BASE_URL = process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
 export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
+import { MissingKeyError } from "../userKeys";
+
 export class GroqBusyError extends Error {}
 
 export async function groqJson(opts: {
@@ -14,6 +16,7 @@ export async function groqJson(opts: {
   user: string;
   maxTokens: number;
   model?: string;
+  apiKey: string;
 }): Promise<string> {
   const body = JSON.stringify({
     model: opts.model || GROQ_MODEL,
@@ -28,7 +31,7 @@ export async function groqJson(opts: {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${opts.apiKey}` },
       body,
     });
     if (res.status === 429) {
@@ -40,6 +43,7 @@ export async function groqJson(opts: {
       }
       throw new GroqBusyError(`Groq rate limit: ${text}`);
     }
+    if (res.status === 401) throw new MissingKeyError("Groq rejected your key. Check it on your Profile page (Profile > Your keys).");
     if (!res.ok) throw new Error(`Groq API error: ${res.status} ${await res.text()}`);
     const json = await res.json();
     const content: string | undefined = json.choices?.[0]?.message?.content;
@@ -50,6 +54,7 @@ export async function groqJson(opts: {
 
 /** Turns any generation failure into a message a person can act on. */
 export function friendlyGenerationError(e: unknown, what: string): string {
+  if (e instanceof MissingKeyError) return e.message;
   if (e instanceof GroqBusyError)
     return `The free AI service is busy right now. Wait a minute, then generate your ${what} again.`;
   return `Couldn't generate your ${what}. Try again in a moment.`;

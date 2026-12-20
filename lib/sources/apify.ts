@@ -1,4 +1,5 @@
 import type { RawPosting } from "./arbeitnow";
+import { decryptKey } from "../userKeys";
 import { db } from "../db";
 import { planBoardsRun } from "./budget";
 import { isCanadian } from "./canada";
@@ -13,10 +14,9 @@ import type { PostingExtras } from "../salary";
  * result, platform usage paid by the actor author).
  *
  * NOTE: these boards' terms prohibit scraping. This is a deliberate choice by
- * the owner, off unless APIFY_TOKEN is set. See docs/scraping-policy.md.
+ * each user who adds their own Apify token, off otherwise. See docs/scraping-policy.md.
  *
  * Env:
- *   APIFY_TOKEN              required, otherwise this source is a no-op
  *   APIFY_BOARDS_ACTOR       default "agentx~all-jobs-scraper"
  *   APIFY_BOARD_PLATFORMS    default "Indeed,LinkedIn" (comma separated)
  *   APIFY_COUNTRY            default "Canada"
@@ -146,9 +146,31 @@ function toPosting(item: Item): (RawPosting & PostingExtras) | null {
   };
 }
 
+/**
+ * Indeed + LinkedIn through Apify, paid for by each user's OWN Apify account
+ * (added on their Profile page). Joby never runs Apify on the owner's token.
+ * Users without a token still get every free source. Postings are shared,
+ * so one user's paid results can also match other users' searches.
+ */
 export async function fetchApifyJobs(): Promise<(RawPosting & PostingExtras)[]> {
-  const token = process.env.APIFY_TOKEN;
-  if (!token) return []; // same no-op pattern as USAJobs
+  const users = await db.user.findMany({
+    where: { apifyToken: { not: null } },
+    select: { id: true, apifyToken: true },
+  });
+  const out: (RawPosting & PostingExtras)[] = [];
+  for (const u of users) {
+    const token = decryptKey(u.apifyToken);
+    if (!token) continue;
+    try {
+      out.push(...(await fetchApifyJobsFor(u.id, token)));
+    } catch (err) {
+      console.error("Apify run failed for one user:", err);
+    }
+  }
+  return out;
+}
+
+async function fetchApifyJobsFor(userId: string, token: string): Promise<(RawPosting & PostingExtras)[]> {
 
   const actorId = process.env.APIFY_BOARDS_ACTOR || "agentx~all-jobs-scraper";
   const platforms = (process.env.APIFY_BOARD_PLATFORMS || "Indeed,LinkedIn")
@@ -163,7 +185,7 @@ export async function fetchApifyJobs(): Promise<(RawPosting & PostingExtras)[]> 
   const postedSince = new Date(Date.now() - sinceDays * 86_400_000).toISOString().slice(0, 10);
 
   // Distinct saved searches that have a keyword.
-  const criteria = await db.searchCriteria.findMany();
+  const criteria = await db.searchCriteria.findMany({ where: { userId } });
   const seen = new Set<string>();
   const searches: { keyword: string; location: string }[] = [];
   for (const c of criteria as { niche: string; location: string | null }[]) {

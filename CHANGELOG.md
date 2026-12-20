@@ -7,6 +7,14 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.8.0] - 2026-12-20
+### Changed
+- Joby no longer uses the owner's Groq or Apify keys for anyone. Each person adds their own on the Profile page, under "Your keys": a free Groq key (needed to read a resume and write resumes and cover letters) and, optionally, an Apify token (adds Indeed and LinkedIn jobs, covered by Apify's free $5 a month). Keys are checked with the service before saving, stored encrypted (AES-256-GCM, key derived from `NEXTAUTH_SECRET`), and only the last 4 characters are ever shown.
+- Without a Groq key, Generate and resume upload say "Add your free Groq key on your Profile page first".
+- The nightly sync runs Apify once per user who added a token, on that user's account and searches. `GROQ_API_KEY` and `APIFY_TOKEN` are no longer read; the sync workflow now needs the `NEXTAUTH_SECRET` GitHub secret instead.
+### Added
+- `lib/affiliates.ts`: sign-up links for the services users bring keys for (Apify referral link goes here).
+
 ## [0.7.0] - 2026-12-20
 ### Fixed
 - Generating a resume failed with "Something went wrong". The resume and cover letter were requested back to back, and together they went over Groq's free limit of 8,000 tokens a minute, so Groq refused the cover letter and the server crashed instead of explaining. Now: Groq calls share one helper (`lib/engine/groq.ts`) that waits and retries once when Groq says "try again in N seconds"; the cover letter uses the smaller `openai/gpt-oss-20b` (its own free limit, override with `GROQ_COVER_MODEL`); the generate routes return a clear message and allow 60 seconds; and if only the cover letter fails you still get the resume.

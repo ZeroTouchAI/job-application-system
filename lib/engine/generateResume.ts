@@ -34,11 +34,13 @@ async function loadSystemPrompt(): Promise<string> {
 
 export async function generateResume(
   profile: Profile,
-  posting: JobPostingAnalysis
+  posting: JobPostingAnalysis,
+  apiKey: string
 ): Promise<GeneratedResume> {
   const systemPrompt = await loadSystemPrompt();
 
   const content = await groqJson({
+    apiKey,
     system: systemPrompt,
     user: JSON.stringify({ profile, jobPosting: posting }),
     maxTokens: 4096,

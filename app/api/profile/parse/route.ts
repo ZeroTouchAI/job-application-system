@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
 import { parseProfileText } from "../../../../lib/engine/parseProfile";
+import { MissingKeyError, userGroqKey } from "../../../../lib/userKeys";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -16,7 +17,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No text provided" }, { status: 400 });
     }
 
-    const result = await parseProfileText(text);
+    const userId = (session.user as { id: string }).id;
+    const result = await parseProfileText(text, await userGroqKey(userId));
     if (result.error || !result.profile) {
       return NextResponse.json(
         { error: result.error || "Could not parse profile" },
@@ -24,7 +26,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const userId = (session.user as { id: string }).id;
     const data = result.profile;
 
     const profile = await db.profile.upsert({
@@ -62,10 +63,9 @@ export async function POST(req: NextRequest) {
     let userMessage =
       "Something went wrong processing that. Please try again in a moment.";
 
-    if (message.includes("Groq API error: 401")) {
-      userMessage =
-        "The AI service rejected the request (invalid API key). Double-check GROQ_API_KEY in your deployment's environment variables.";
-    } else if (message.includes("Groq API error: 429")) {
+    if (err instanceof MissingKeyError) {
+      userMessage = message;
+    } else if (message.startsWith("Groq rate limit")) {
       userMessage =
         "The AI service is rate-limited right now. Wait a minute and try again.";
     } else if (message === "MALFORMED_JSON") {

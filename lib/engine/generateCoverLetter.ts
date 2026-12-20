@@ -23,12 +23,14 @@ async function loadSystemPrompt(): Promise<string> {
 
 export async function generateCoverLetter(
   profile: Profile,
-  posting: JobPostingAnalysis
+  posting: JobPostingAnalysis,
+  apiKey: string
 ): Promise<GeneratedCoverLetter> {
   const systemPrompt = await loadSystemPrompt();
 
   // Smaller model on its own free-tier limit, so it never waits behind the resume.
   const content = await groqJson({
+    apiKey,
     system: systemPrompt,
     user: JSON.stringify({ profile, jobPosting: posting }),
     maxTokens: 2048,
