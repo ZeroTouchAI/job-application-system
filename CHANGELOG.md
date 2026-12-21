@@ -7,6 +7,13 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.14.0] - 2026-12-21
+### Added
+- "+ Add more credits on Apify" link in the credits block.
+- Paging: List view 5 per page, Interested 3, Passed 7, Applied 3.
+### Changed
+- Dashboard heading "Find Your Next Opportunity" sits on one line, so the swipe card moves up. Previous look: font-size clamp(34px, 4.2vw, 54px), wrapping (revert this commit to go back).
+
 ## [0.13.0] - 2026-12-21
 ### Added
 - Apify credits block at the top of the right rail: credit left this month, a bar, and the reset date, read live from the user's own Apify account. Shows "Not available yet" until a key is added.

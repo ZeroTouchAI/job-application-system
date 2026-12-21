@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
+import { usePaged } from "../components/Pager";
 
 interface Item {
   id: string;
@@ -22,6 +23,7 @@ interface Item {
 export default function PassedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const { pageItems, pager } = usePaged(items, 7);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -85,7 +87,7 @@ export default function PassedPage() {
       )}
 
       <div className="jb-rows">
-        {items.map((item) => (
+        {pageItems.map((item) => (
           <div className="jb-row jb-row-passed" key={item.id}>
             <JobLogo company={item.company} logoUrl={item.logoUrl} />
             <div className="jb-row-main">
@@ -113,6 +115,7 @@ export default function PassedPage() {
           </div>
         ))}
       </div>
+      {pager}
     </div>
   );
 }

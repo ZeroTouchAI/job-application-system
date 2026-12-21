@@ -6,6 +6,7 @@ import { JobLogo, LocationLine, MatchRing } from "../components/jobui";
 import { InfoButton, JobDetailsModal, PostedLines } from "../components/JobInfo";
 import type { InfoCard } from "../components/JobInfo";
 import { SearchI, PinI } from "../components/jbicons";
+import { pageWindow } from "../components/Pager";
 
 interface Page {
   applications: InfoCard[];
@@ -18,18 +19,6 @@ interface Page {
 /** Posted within the last two days. */
 function isNew(iso: string): boolean {
   return Date.now() - new Date(iso).getTime() < 2 * 86_400_000;
-}
-
-/** Page numbers to show: first, last, and a window around the current page. */
-function pageWindow(current: number, total: number): (number | "…")[] {
-  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
-  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
-  const out: (number | "…")[] = [];
-  sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1] > 1) out.push("…");
-    out.push(p);
-  });
-  return out;
 }
 
 export default function ListPage() {

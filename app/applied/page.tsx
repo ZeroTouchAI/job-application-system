@@ -7,6 +7,7 @@ import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
 import { BriefcaseI } from "../components/jbicons";
 import { Dots } from "../components/materials";
+import { usePaged } from "../components/Pager";
 
 interface Item {
   id: string;
@@ -107,6 +108,7 @@ function AppliedPageInner() {
   const shown = only
     ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer"))
     : items.filter((i) => i.status !== "no_reply");
+  const { pageItems, pager } = usePaged(shown, 3);
 
   const load = useCallback(async () => {
     setError(null);
@@ -190,7 +192,7 @@ function AppliedPageInner() {
       )}
 
       {!loading && items.length > 0 && shown.length === 0 && <div className="jb-empty-row">Nothing here yet.</div>}
-      {shown.map((item) => (
+      {pageItems.map((item) => (
         <article className="jb-job jb-job-applied" key={item.id}>
           <div className="jb-job-top">
             <JobLogo company={item.company} logoUrl={item.logoUrl} size={50} />
@@ -270,6 +272,7 @@ function AppliedPageInner() {
           </div>
         </article>
       ))}
+      {pager}
       {prepFor && (prep || prepError) && (
         <div className="modal-overlay" onClick={closePrep}>
           <div className="modal-card jb-prep" onClick={(e) => e.stopPropagation()}>

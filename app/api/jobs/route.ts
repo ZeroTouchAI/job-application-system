@@ -4,7 +4,7 @@ import { authOptions } from "../../../lib/auth";
 import { db } from "../../../lib/db";
 import { richCard } from "../../../lib/cardInfo";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 /**
  * The list view: jobs the user has NOT swiped on yet, best match first,

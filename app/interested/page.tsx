@@ -9,6 +9,7 @@ import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
 import { PostedLines } from "../components/JobInfo";
 import { courseLink } from "../../lib/affiliates";
+import { usePaged } from "../components/Pager";
 
 interface Item {
   id: string;
@@ -39,6 +40,7 @@ const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTim
 export default function InterestedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const { pageItems, pager } = usePaged(items, 3);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [answersFor, setAnswersFor] = useState<Item | null>(null);
@@ -119,7 +121,7 @@ export default function InterestedPage() {
         </div>
       )}
 
-      {items.map((item) => (
+      {pageItems.map((item) => (
         <article className="jb-job" key={item.id}>
           <div className="jb-job-top">
             <JobLogo company={item.company} logoUrl={item.logoUrl} size={52} />
@@ -205,6 +207,7 @@ export default function InterestedPage() {
           </div>
         </article>
       ))}
+      {pager}
 
       {answersFor && (
         <AnswersModal jobTitle={answersFor.title} company={answersFor.company} onClose={() => setAnswersFor(null)} />
