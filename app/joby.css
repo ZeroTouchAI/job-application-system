@@ -368,7 +368,7 @@
 
 /* ---------- Pipeline strip ---------- */
 .jb-pipe-wrap { margin: 4px 0 16px; padding: 12px 14px; background: var(--jb-surface); border-radius: 16px; box-shadow: 0 6px 20px rgba(91, 67, 230, 0.1); }
-.jb-pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.jb-pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .jb-daily { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--jb-line); }
 .jb-daily-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--jb-ink); margin-bottom: 6px; }
 .jb-daily-head small { font-weight: 600; color: var(--jb-muted); }
@@ -415,6 +415,7 @@ button.jb-keys-link { text-align: left; }
 .jb-pipe-step:nth-child(3) i::after { background: linear-gradient(90deg, #dc2626, #f87171); }
 .jb-pipe-step:nth-child(4) i::after { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
 .jb-pipe-step:nth-child(5) i::after { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.jb-pipe-step:nth-child(6) i::after { background: linear-gradient(90deg, #6b7280, #9ca3af); }
 
 /* ---------- Province chips, New badge, delight ---------- */
 .jb-prov { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }

@@ -7,13 +7,14 @@ import { cardExtras } from "../../../lib/salary";
 
 const VIEWS: Record<string, string[]> = {
   interested: ["queued", "drafted"], // swiped right/up, not applied yet
-  applied: ["applied", "interview", "offer", "no_reply"],
+  applied: ["applied", "interview", "offer"],
   passed: ["rejected"],
+  removed: ["removed", "no_reply"], // old "No reply" jobs count as removed
 };
 
 /**
  * Jobs the user has already acted on. `?view=interested` (default),
- * `applied`, or `passed`.
+ * `applied`, `passed` or `removed`.
  */
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
   const view = new URL(req.url).searchParams.get("view") || "interested";
   const statuses = VIEWS[view];
   if (!statuses) {
-    return NextResponse.json({ error: "view must be interested, applied or passed" }, { status: 400 });
+    return NextResponse.json({ error: "view must be interested, applied, passed or removed" }, { status: 400 });
   }
 
   const apps = await db.application.findMany({
@@ -63,4 +64,24 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({ items });
+}
+
+/**
+ * Clears the Removed tab. The jobs are marked "cleared" (hidden everywhere)
+ * rather than deleted, so the job search never brings them back.
+ */
+export async function DELETE(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (new URL(req.url).searchParams.get("view") !== "removed") {
+    return NextResponse.json({ error: "Only the Removed tab can be cleared" }, { status: 400 });
+  }
+  const userId = (session.user as { id: string }).id;
+  const { count } = await db.application.updateMany({
+    where: { userId, status: { in: VIEWS.removed } },
+    data: { status: "cleared" },
+  });
+  return NextResponse.json({ cleared: count });
 }

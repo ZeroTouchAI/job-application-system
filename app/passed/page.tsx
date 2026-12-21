@@ -48,14 +48,14 @@ export default function PassedPage() {
     load();
   }, [load]);
 
-  async function moveToInterested(id: string) {
+  async function move(id: string, status: string) {
     setBusyId(id);
     setError(null);
     try {
       const res = await fetch(`/api/jobs/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "queued" }),
+        body: JSON.stringify({ status }),
       });
       if (!res.ok) throw new Error(String(res.status));
       await load();
@@ -107,9 +107,16 @@ export default function PassedPage() {
               <button
                 className="jb-btn jb-btn-primary jb-btn-sm"
                 disabled={busyId === item.id}
-                onClick={() => moveToInterested(item.id)}
+                onClick={() => move(item.id, "queued")}
               >
                 Move to Interested
+              </button>
+              <button
+                className="jb-btn jb-btn-outline jb-btn-danger jb-btn-sm"
+                disabled={busyId === item.id}
+                onClick={() => move(item.id, "removed")}
+              >
+                Remove
               </button>
             </div>
           </div>

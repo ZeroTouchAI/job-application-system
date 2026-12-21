@@ -32,6 +32,7 @@ import {
   SparkleI,
   SunI,
   TagI,
+  TrashI,
 } from "./jbicons";
 
 const VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "dev";
@@ -58,6 +59,7 @@ interface Stats {
   passed: number;
   applied: number;
   interview: number;
+  removed?: number;
   daily?: { date: string; found: number }[];
   appliedThisWeek?: number;
   streak?: number;
@@ -76,6 +78,7 @@ const NAV = [
   { href: "/interested", label: "Interested", match: ["/interested", "/queue"], Icon: HeartI },
   { href: "/passed", label: "Passed", match: ["/passed"], Icon: BanI },
   { href: "/applied", label: "Applied", match: ["/applied"], Icon: CheckI },
+  { href: "/removed", label: "Removed", match: ["/removed"], Icon: TrashI },
   { href: "/answers", label: "Saved Answers", match: ["/answers"], Icon: PencilI },
   { href: "/jobs", label: "Add/Edit Jobs", match: ["/jobs"], Icon: BriefcaseI },
 ];
@@ -122,6 +125,7 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
     { label: "Passed", n: stats?.passed, href: "/passed" },
     { label: "Applied", n: stats?.applied, href: "/applied" },
     { label: "Interview", n: stats?.interview, href: "/applied?status=interview" },
+    { label: "Removed", n: stats?.removed, href: "/removed" },
   ];
   const daily = stats?.daily || [];
   const peak = Math.max(1, ...daily.map((d) => d.found));
@@ -383,6 +387,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
     { label: "Passed", value: stats?.passed, href: "/passed", Icon: BanI, tone: "red" },
     { label: "Applied", value: stats?.applied, href: "/applied", Icon: CheckI, tone: "ok" },
     { label: "Interview", value: stats?.interview, href: "/applied", Icon: SparkleI, tone: "amber" },
+    { label: "Removed", value: stats?.removed, href: "/removed", Icon: TrashI, tone: "red" },
   ];
 
   return (

@@ -217,7 +217,7 @@ export default function InterestedPage() {
             <button
               className="jb-btn jb-btn-outline jb-btn-danger"
               disabled={busyId === item.id}
-              onClick={() => setStatus(item.id, "rejected")}
+              onClick={() => setStatus(item.id, "removed")}
             >
               Remove
             </button>

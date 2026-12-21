@@ -60,7 +60,7 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
             through them in a list.
           </li>
           <li>
-            <b>Check the bar at the top.</b> Found, Interested, Passed, Applied and Interview are counted there (click
+            <b>Check the bar at the top.</b> Found, Interested, Passed, Applied, Interview and Removed are counted there (click
             any of them), with a chart of new jobs per day and how many you applied to this week.
           </li>
         </ol>

@@ -104,10 +104,9 @@ function AppliedPageInner() {
   const params = useSearchParams();
   const [only, setOnly] = useState<string | null>(null);
   useEffect(() => setOnly(params.get("status")), [params]);
-  // "All" is your active applications; No reply ones live in their own tab.
   const shown = only
     ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer"))
-    : items.filter((i) => i.status !== "no_reply");
+    : items;
   const { pageItems, pager } = usePaged(shown, 4);
 
   const load = useCallback(async () => {
@@ -163,7 +162,6 @@ function AppliedPageInner() {
           ["applied", "Waiting to hear"],
           ["interview", "Interviews"],
           ["offer", "Offers"],
-          ["no_reply", "No reply"],
         ].map(([v, label]) => (
           <button
             key={label}
@@ -228,7 +226,7 @@ function AppliedPageInner() {
               [
                 ["interview", "Got an interview", "jb-btn-primary"],
                 ["offer", "Got an offer", "jb-btn-green"],
-                ["no_reply", "No reply", "jb-btn-outline jb-btn-danger"],
+                ["removed", "Remove", "jb-btn-outline jb-btn-danger"],
               ] as const
             ).map(([st, label, cls]) => (
               <button

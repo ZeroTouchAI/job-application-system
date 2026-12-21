@@ -64,10 +64,13 @@ export async function GET() {
     daily,
     appliedThisWeek,
     streak,
-    found: grouped.reduce((n: number, g: { _count: { _all: number } }) => n + g._count._all, 0),
+    found: grouped
+      .filter((g: { status: string }) => g.status !== "cleared")
+      .reduce((n: number, g: { _count: { _all: number } }) => n + g._count._all, 0),
     interested: count("queued", "drafted"),
     passed: count("rejected"),
-    applied: count("applied", "interview", "offer", "no_reply"),
+    applied: count("applied", "interview", "offer"),
+    removed: count("removed", "no_reply"),
     interview: count("interview", "offer"),
     offer: count("offer"),
     appliedJobs: appliedApps.map((a: (typeof appliedApps)[number]) => ({
