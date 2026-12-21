@@ -21,7 +21,11 @@ export async function GET() {
     },
   });
 
-  return NextResponse.json({ account: profile });
+  const user = await db.user.findUnique({
+    where: { id: (session.user as { id: string }).id },
+    select: { emailDigest: true },
+  });
+  return NextResponse.json({ account: profile, emailDigest: user?.emailDigest ?? false });
 }
 
 export async function PUT(req: NextRequest) {
@@ -33,28 +37,46 @@ export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
     const userId = (session.user as { id: string }).id;
-    const loginEmail = session.user.email;
 
-    const fullName = [body.firstName, body.lastName].filter(Boolean).join(" ").trim() || null;
+    // Every field goes on the resume header, so all are required.
+    const t = (k: string) => (typeof body[k] === "string" ? body[k].trim() : "");
+    const labels: Record<string, string> = {
+      firstName: "First name",
+      lastName: "Last name",
+      address: "Address",
+      city: "City",
+      phone: "Phone number",
+      email: "Email address",
+      linkedinUrl: "LinkedIn",
+    };
+    const missing = Object.keys(labels).filter((k) => !t(k));
+    if (missing.length) {
+      return NextResponse.json({ error: `Please fill in: ${missing.map((k) => labels[k]).join(", ")}.` }, { status: 400 });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t("email"))) {
+      return NextResponse.json({ error: "That email address doesn't look right." }, { status: 400 });
+    }
+    const fullName = `${t("firstName")} ${t("lastName")}`;
+    await db.user.update({ where: { id: userId }, data: { emailDigest: body.emailDigest === true } });
 
     const profile = await db.profile.upsert({
       where: { userId },
       update: {
         fullName,
-        email: loginEmail || null,
-        phone: body.phone || null,
-        location: body.city || null,
-        linkedinUrl: body.linkedinUrl || null,
-        address: body.address || null,
+        email: t("email"),
+        phone: t("phone"),
+        location: t("city"),
+        linkedinUrl: t("linkedinUrl"),
+        address: t("address"),
       },
       create: {
         userId,
         fullName,
-        email: loginEmail || null,
-        phone: body.phone || null,
-        location: body.city || null,
-        linkedinUrl: body.linkedinUrl || null,
-        address: body.address || null,
+        email: t("email"),
+        phone: t("phone"),
+        location: t("city"),
+        linkedinUrl: t("linkedinUrl"),
+        address: t("address"),
       },
       select: {
         fullName: true,

@@ -54,6 +54,8 @@ interface Stats {
   applied: number;
   interview: number;
   daily?: { date: string; found: number }[];
+  appliedThisWeek?: number;
+  streak?: number;
 }
 
 interface Current {
@@ -137,7 +139,11 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
         <div className="jb-daily">
           <div className="jb-daily-head">
             <span>
-              New jobs per day <NextSearch />
+              New jobs per day
+              <em className="jb-next">
+                &middot; {stats?.appliedThisWeek ?? 0} applied this week
+                {(stats?.streak ?? 0) > 1 ? ` \u00b7 \ud83d\udd25 ${stats?.streak}-week streak` : ""}
+              </em>
             </span>
             <small>
               {dayName(daily[0].date)} to today &middot; {daily.reduce((n, d) => n + d.found, 0)} total
@@ -168,27 +174,79 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
   );
 }
 
-/**
- * The nightly search runs from GitHub Actions at 08:00 UTC
- * (.github/workflows/sync-jobs.yml). GitHub can start it up to an hour late.
- */
-function NextSearch() {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(t);
-  }, []);
-  if (now === null) return null;
+/** Next 08:00 UTC: the nightly search in .github/workflows/sync-jobs.yml. */
+function nextRun(now: number) {
   const next = new Date(now);
   next.setUTCHours(8, 0, 0, 0);
   if (next.getTime() <= now) next.setUTCDate(next.getUTCDate() + 1);
-  const mins = Math.round((next.getTime() - now) / 60000);
-  const at = next.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return next;
+}
+
+/** Countdown to the nightly search, plus a button to run it now. */
+function SearchTimer({ onDone }: { onDone: () => void }) {
+  const [now, setNow] = useState<number | null>(null);
+  const [running, setRunning] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null) return null;
+  const next = nextRun(now);
+  const secs = Math.max(0, Math.floor((next.getTime() - now) / 1000));
+  const hh = String(Math.floor(secs / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+  const ss = String(secs % 60).padStart(2, "0");
+
+  async function run() {
+    setRunning(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/jobs/sync", { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      setMsg(d.message || d.error || (res.ok ? "Search done." : "The search failed. Try again later."));
+      if (res.ok) {
+        onDone();
+        window.dispatchEvent(new Event("joby-refresh"));
+      }
+    } catch {
+      setMsg("The search failed. Try again later.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
   return (
-    <em className="jb-next" title="GitHub can start the search up to an hour late.">
-      &middot; next search in {Math.floor(mins / 60)}h {mins % 60}m (about {at})
-    </em>
+    <div className="jb-timer">
+      <div
+        className="jb-timer-clock"
+        title={`The nightly search starts about ${next.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}. GitHub can start it up to an hour late.`}
+      >
+        <small>Next job search</small>
+        <b>
+          {hh}:{mm}:{ss}
+        </b>
+      </div>
+      <button className="jb-btn jb-btn-primary jb-btn-sm" onClick={run} disabled={running}>
+        {running ? (
+          <>
+            Searching
+            <Dots />
+          </>
+        ) : (
+          "Run search now"
+        )}
+      </button>
+      {msg && (
+        <div className="jb-timer-msg" role="status">
+          {msg}
+          <button onClick={() => setMsg(null)} aria-label="Dismiss">
+            &times;
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -340,7 +398,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
         </Link>
 
         <div className="jb-side-title">Job Search</div>
-        <div className="jb-ov">
+        <div className="jb-ov jb-side-searches">
           {criteria.length === 0 && (
             <Link href="/jobs" className="jb-search-card">
               <span className="jb-search-title">Set your search</span>
@@ -348,9 +406,16 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             </Link>
           )}
           {criteria.map((c) => (
-            <Link href="/jobs" className="jb-search-card" key={c.id}>
+            <Link href={`/jobs?edit=${c.id}`} className="jb-search-card"
+              key={c.id}
+              title="Click to edit this search"
+              onClick={() => window.dispatchEvent(new CustomEvent("joby-edit-search", { detail: c.id }))}
+            >
               <span className="jb-search-title">
                 <TagI width={14} height={14} /> {c.niche}
+                <span className="jb-search-edit">
+                  <PencilI width={11} height={11} /> Edit
+                </span>
               </span>
               <span className="jb-search-areas">
                 <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere in Canada"}
@@ -360,6 +425,9 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           ))}
         </div>
 
+        <button className="jb-logout jb-keys-link" onClick={() => setGuide(true)}>
+          <BulbI width={16} height={16} /> How it works
+        </button>
         <Link href="/keys" className={`jb-logout jb-keys-link${isActive(["/keys"]) ? " on" : ""}`}>
           <SparkleI width={16} height={16} /> API Keys
           {keysMissing && <span className="jb-keys-dot" title="Not connected yet" />}
@@ -381,10 +449,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="jb-top-right">
-            <button className="jb-theme" onClick={() => setGuide(true)} title="How Joby works">
-              <BulbI width={18} height={18} />
-              <span>How it works</span>
-            </button>
+            <SearchTimer onDone={loadStats} />
             <button
               className="jb-theme"
               onClick={toggleTheme}

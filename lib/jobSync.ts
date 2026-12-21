@@ -32,8 +32,8 @@ const UPSERT_CONCURRENCY = 25;
 
 type Posting = RawPosting & PostingExtras;
 
-async function collectAllPostings(): Promise<Posting[]> {
-  const allCriteria = await db.searchCriteria.findMany();
+async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
+  const allCriteria = await db.searchCriteria.findMany(onlyUserId ? { where: { userId: onlyUserId } } : undefined);
 
   const defaultGreenhouse = (process.env.GREENHOUSE_DEFAULT_BOARDS || "")
     .split(",")
@@ -113,7 +113,7 @@ async function collectAllPostings(): Promise<Posting[]> {
   // Apify: one budget-capped actor run per sync (not per user). No-ops
   // unless APIFY_TOKEN and APIFY_ACTOR_ID are set. See lib/sources/budget.ts.
   try {
-    results.push(...(await fetchApifyJobs()));
+    results.push(...(await fetchApifyJobs(onlyUserId)));
   } catch (err) {
     console.error("Apify fetch failed:", err);
   }
@@ -217,8 +217,9 @@ function jobIdentityKey(title: string, company: string): string {
  * requests, so disconnecting here would break it; only the standalone
  * CLI script should disconnect after calling this.
  */
-export async function runJobSync(): Promise<JobSyncResult> {
-  const rawPostings = await collectAllPostings();
+/** onlyUserId: a "Run search now" for one person (their searches, their Apify). */
+export async function runJobSync(onlyUserId?: string): Promise<JobSyncResult> {
+  const rawPostings = await collectAllPostings(onlyUserId);
 
   let postingsUpserted = 0;
   const storedPostings: {
@@ -277,6 +278,7 @@ export async function runJobSync(): Promise<JobSyncResult> {
   }
 
   const usersWithProfiles = await db.user.findMany({
+    where: onlyUserId ? { id: onlyUserId } : undefined,
     include: { profile: true, searchCriteria: true },
   });
 

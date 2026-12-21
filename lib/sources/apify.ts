@@ -152,9 +152,9 @@ function toPosting(item: Item): (RawPosting & PostingExtras) | null {
  * Users without a token still get every free source. Postings are shared,
  * so one user's paid results can also match other users' searches.
  */
-export async function fetchApifyJobs(): Promise<(RawPosting & PostingExtras)[]> {
+export async function fetchApifyJobs(onlyUserId?: string): Promise<(RawPosting & PostingExtras)[]> {
   const users = await db.user.findMany({
-    where: { apifyToken: { not: null } },
+    where: { apifyToken: { not: null }, ...(onlyUserId ? { id: onlyUserId } : {}) },
     select: { id: true, apifyToken: true },
   });
   const out: (RawPosting & PostingExtras)[] = [];

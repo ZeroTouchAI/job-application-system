@@ -57,6 +57,7 @@ export async function GET(req: Request) {
       applyEmail: a.jobPosting.applyEmail,
       appliedAt: a.appliedAt ? a.appliedAt.toISOString() : null,
       savedAt: (a.swipedAt ?? a.createdAt).toISOString(),
+      keywordsMissing: [...a.keywordsMissing].sort((x, y) => y.length - x.length).slice(0, 5),
       ...cardExtras(a.jobPosting),
     };
   });

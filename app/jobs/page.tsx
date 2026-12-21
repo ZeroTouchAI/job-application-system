@@ -47,11 +47,27 @@ export default function JobSearchSettingsPage() {
         if (!r.ok) throw new Error(String(r.status));
         return r.json();
       })
-      .then((d) => setList(d.criteria || []))
+      .then((d) => {
+        setList(d.criteria || []);
+        // Opened from a sidebar search card: go straight to editing it.
+        const id = new URLSearchParams(window.location.search).get("edit");
+        const c = (d.criteria || []).find((x: SearchCriteria) => x.id === id);
+        if (c) startEdit(c);
+      })
       .catch(() => setError("Couldn't load your saved searches."))
       .finally(() => setLoading(false));
   }
   useEffect(load, []);
+
+  // Sidebar card clicked while this page is already open.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const c = list.find((x) => x.id === (e as CustomEvent<string>).detail);
+      if (c) startEdit(c);
+    };
+    window.addEventListener("joby-edit-search", on);
+    return () => window.removeEventListener("joby-edit-search", on);
+  });
 
   function resetForm() {
     setEditingId(null);

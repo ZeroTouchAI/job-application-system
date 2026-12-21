@@ -13,6 +13,8 @@ export default function AccountPage() {
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailDigest, setEmailDigest] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -23,6 +25,7 @@ export default function AccountPage() {
     fetch("/api/account")
       .then((r) => r.json())
       .then((data) => {
+        setEmailDigest(!!data.emailDigest);
         const a = data.account;
         if (!a) return;
         const parts = (a.fullName || "").split(" ").filter(Boolean);
@@ -32,11 +35,17 @@ export default function AccountPage() {
         setCity(a.location || "");
         setPhone(a.phone || "");
         setLinkedinUrl(a.linkedinUrl || "");
+        setEmail(a.email || "");
       })
       .finally(() => setLoading(false));
   }, []);
 
   async function handleSave() {
+    const empty = [firstName, lastName, address, city, phone, email, linkedinUrl].some((v) => !v.trim());
+    if (empty) {
+      setError("Please fill in every field. They all go on your resume.");
+      return;
+    }
     setSaving(true);
     setSaved(false);
     setError(null);
@@ -44,7 +53,7 @@ export default function AccountPage() {
       const res = await fetch("/api/account", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName, address, city, phone, linkedinUrl }),
+        body: JSON.stringify({ firstName, lastName, address, city, phone, email, linkedinUrl, emailDigest }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -65,7 +74,11 @@ export default function AccountPage() {
     <div>
       <div className="jb-page-head">
         <h1>Your Profile</h1>
-        <p>These details fill in the header of your resume and cover letter when Joby generates them.</p>
+        <p>
+          These details go at the top of every resume and cover letter Joby writes, so employers can reach you.
+          All fields are required. This is separate from the account you log in with
+          {session?.user?.email ? <> ({session.user.email})</> : null}.
+        </p>
       </div>
 
       <div className="jb-panel">
@@ -78,49 +91,58 @@ export default function AccountPage() {
 
             <div className="jb-form-grid">
               <div className="jb-field">
-                <label htmlFor="firstName">First name</label>
-                <input id="firstName" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+                <label htmlFor="firstName">First name <span className="jb-req">*</span></label>
+                <input id="firstName" required type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
               </div>
               <div className="jb-field">
-                <label htmlFor="lastName">Last name</label>
-                <input id="lastName" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                <label htmlFor="lastName">Last name <span className="jb-req">*</span></label>
+                <input id="lastName" required type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} />
               </div>
 
               <div className="jb-field full">
-                <label htmlFor="address">Address</label>
+                <label htmlFor="address">Address <span className="jb-req">*</span></label>
                 <input
-                  id="address"
+                  id="address" required
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street address (optional)"
+                  placeholder="Street address"
                 />
               </div>
 
               <div className="jb-field">
-                <label htmlFor="city">City</label>
-                <input id="city" type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Scarborough" />
+                <label htmlFor="city">City <span className="jb-req">*</span></label>
+                <input id="city" required type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Scarborough" />
               </div>
               <div className="jb-field">
-                <label htmlFor="phone">Phone number</label>
-                <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <label htmlFor="phone">Phone number <span className="jb-req">*</span></label>
+                <input id="phone" required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
 
               <div className="jb-field">
-                <label htmlFor="email">Email address</label>
-                <input id="email" type="email" value={session?.user?.email || ""} disabled />
-                <div className="jb-hint">This is the email you log in with.</div>
+                <label htmlFor="email">Email address <span className="jb-req">*</span></label>
+                <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="The email employers should reply to" />
+                <div className="jb-hint">Goes on your resume. It can be different from your login.</div>
               </div>
               <div className="jb-field">
-                <label htmlFor="linkedinUrl">LinkedIn ID</label>
+                <label htmlFor="linkedinUrl">LinkedIn profile <span className="jb-req">*</span></label>
                 <input
-                  id="linkedinUrl"
+                  id="linkedinUrl" required
                   type="text"
                   value={linkedinUrl}
                   onChange={(e) => setLinkedinUrl(e.target.value)}
                   placeholder="linkedin.com/in/yourname"
                 />
               </div>
+            </div>
+
+            <div className="jb-field full" style={{ marginTop: 14 }}>
+              <label className="jb-switch">
+                <input type="checkbox" checked={emailDigest} onChange={(e) => setEmailDigest(e.target.checked)} />
+                <i />
+                Email me a morning summary: new matches, jobs waiting to apply, follow-ups due
+              </label>
+              <div className="jb-hint">Sent to your login email ({session?.user?.email || "your account"}) after the nightly search.</div>
             </div>
 
             <div className="jb-actions">

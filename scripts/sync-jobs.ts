@@ -16,6 +16,7 @@
 
 import { db } from "../lib/db";
 import { runJobSync } from "../lib/jobSync";
+import { sendMorningDigests } from "../lib/digest";
 
 async function main() {
   console.log("Starting job sync...");
@@ -24,6 +25,7 @@ async function main() {
     `Fetched ${result.postingsFetched} postings, upserted ${result.postingsUpserted}. ` +
       `${result.suggestionsCreated} suggestions updated/created.`
   );
+  console.log(`Morning emails sent: ${await sendMorningDigests()}`);
   await db.$disconnect();
 }
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
 import { BriefcaseI } from "../components/jbicons";
+import { Dots } from "../components/materials";
 
 interface Item {
   id: string;
@@ -20,6 +21,25 @@ interface Item {
   salaryText: string | null;
   logoUrl: string | null;
   workMode: string | null;
+}
+
+interface Prep {
+  questions: { question: string; why: string; answer_tips: string }[];
+  ask_them: string[];
+}
+
+const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+
+function followUpEmail(item: Item) {
+  return `Subject: Following up on my application for ${item.title}
+
+Hello,
+
+I applied for the ${item.title} position at ${item.company} on ${new Date(item.appliedAt!).toLocaleDateString("en-CA", { month: "long", day: "numeric" })} and wanted to follow up. I'm still very interested in the role and would welcome the chance to talk about how I can help the team.
+
+Thank you for your time, and I look forward to hearing from you.
+
+Best regards,`;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -38,6 +58,44 @@ export default function AppliedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [prepFor, setPrepFor] = useState<Item | null>(null);
+  const [prep, setPrep] = useState<Prep | null>(null);
+  const [prepError, setPrepError] = useState<string | null>(null);
+
+  async function copyText(text: string, id: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
+
+  function closePrep() {
+    setPrepFor(null);
+    setPrep(null);
+    setPrepError(null);
+  }
+
+  async function interviewPrep(item: Item) {
+    setPrepFor(item);
+    setPrep(null);
+    setPrepError(null);
+    try {
+      const res = await fetch("/api/generate/interview-prep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId: item.id }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "Couldn't prepare questions. Try again.");
+      setPrep(d);
+    } catch (e) {
+      setPrepError((e as Error).message);
+    }
+  }
 
   const load = useCallback(async () => {
     setError(null);
@@ -119,7 +177,20 @@ export default function AppliedPage() {
               {item.appliedAt ? ` \u2022 ${shortDate(item.appliedAt)}` : ""}
             </span>
           </div>
+          {item.status === "applied" && item.appliedAt && daysSince(item.appliedAt) >= 7 && (
+            <div className="jb-nudge">
+              <b>Applied {daysSince(item.appliedAt)} days ago.</b> No reply yet? A short, polite follow-up email helps.
+              <button className="jb-btn jb-btn-outline jb-btn-sm" onClick={() => copyText(followUpEmail(item), item.id)}>
+                {copied === item.id ? "Copied" : "Copy follow-up email"}
+              </button>
+            </div>
+          )}
           <div className="jb-job-actions">
+            {(item.status === "interview" || item.status === "applied") && (
+              <button className="jb-btn jb-btn-amber jb-btn-sm" disabled={prepFor?.id === item.id && !prep} onClick={() => interviewPrep(item)}>
+                {prepFor?.id === item.id && !prep && !prepError ? <>Preparing<Dots /></> : "Interview prep"}
+              </button>
+            )}
             {item.status === "applied" && (
               <button
                 className="jb-btn jb-btn-primary jb-btn-sm"
@@ -153,6 +224,44 @@ export default function AppliedPage() {
           </div>
         </article>
       ))}
+      {prepFor && (prep || prepError) && (
+        <div className="modal-overlay" onClick={closePrep}>
+          <div className="modal-card jb-prep" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>
+                Interview prep: {prepFor.title} at {prepFor.company}
+              </h2>
+              <button className="modal-close-btn" onClick={closePrep} aria-label="Close">
+                &times;
+              </button>
+            </div>
+            {prepError && <div className="jb-error">{prepError}</div>}
+            {prep && (
+              <>
+                <ol>
+                  {prep.questions.map((q, i) => (
+                    <li key={i}>
+                      <b>{q.question}</b>
+                      <div className="jb-muted">{q.why}</div>
+                      <div>{q.answer_tips}</div>
+                    </li>
+                  ))}
+                </ol>
+                {prep.ask_them?.length > 0 && (
+                  <>
+                    <h3>Questions you can ask them</h3>
+                    <ul>
+                      {prep.ask_them.map((q, i) => (
+                        <li key={i}>{q}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

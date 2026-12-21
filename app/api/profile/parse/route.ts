@@ -5,6 +5,8 @@ import { db } from "../../../../lib/db";
 import { parseProfileText } from "../../../../lib/engine/parseProfile";
 import { MissingKeyError, userGroqKey } from "../../../../lib/userKeys";
 
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -12,9 +14,24 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { text } = await req.json();
+    // A resume file (PDF, Word or text), or pasted text as JSON.
+    let text: string;
+    if ((req.headers.get("content-type") || "").startsWith("multipart/form-data")) {
+      const file = (await req.formData()).get("file");
+      if (!(file instanceof File)) return NextResponse.json({ error: "Choose a resume file first." }, { status: 400 });
+      if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "That file is over 5 MB." }, { status: 400 });
+      text = await fileToText(file);
+      if (text.trim().length < 40) {
+        return NextResponse.json(
+          { error: "Couldn't read any text from that file. If it's a scanned image, save your resume as a Word file or a text-based PDF and try again." },
+          { status: 422 }
+        );
+      }
+    } else {
+      text = (await req.json()).text;
+    }
     if (!text || typeof text !== "string") {
-      return NextResponse.json({ error: "No text provided" }, { status: 400 });
+      return NextResponse.json({ error: "No resume provided" }, { status: 400 });
     }
 
     const userId = (session.user as { id: string }).id;
@@ -30,12 +47,9 @@ export async function POST(req: NextRequest) {
 
     const profile = await db.profile.upsert({
       where: { userId },
+      // The Profile page owns name and contact details; a new resume only
+      // replaces the resume content. They're only prefilled on first upload.
       update: {
-        fullName: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        location: data.location,
-        linkedinUrl: data.linkedinUrl,
         workExperience: data.workExperience,
         certifications: data.certifications,
         technicalSkills: data.technicalSkills,
@@ -79,4 +93,20 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: userMessage }, { status: 500 });
   }
+}
+
+/** Reads the text out of a PDF, Word (.docx) or plain text resume. */
+async function fileToText(file: File): Promise<string> {
+  const buf = Buffer.from(await file.arrayBuffer());
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".pdf")) {
+    const { extractText } = await import("unpdf");
+    const { text } = await extractText(new Uint8Array(buf), { mergePages: true });
+    return text;
+  }
+  if (name.endsWith(".docx")) {
+    const mammoth = await import("mammoth");
+    return (await mammoth.extractRawText({ buffer: buf })).value;
+  }
+  return buf.toString("utf8");
 }

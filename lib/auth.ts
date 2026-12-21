@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from "next-auth";
 import { encode as defaultEncode } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { checkRateLimit } from "./rateLimit";
@@ -49,6 +50,8 @@ export const authOptions: NextAuthOptions = {
         });
         if (!user) return null;
 
+        // Google-only accounts have no password.
+        if (!user.passwordHash) return null;
         const valid = await bcrypt.compare(
           credentials.password,
           user.passwordHash
@@ -61,10 +64,32 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    // Google sign-in, on once Joby's own Google OAuth client is set
+    // (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET on Vercel).
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          }),
+        ]
+      : []),
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
+    // First Google sign-in creates the Joby account; same email = same account.
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return true;
+      const email = user.email?.trim().toLowerCase();
+      if (!email) return false;
+      await db.user.upsert({ where: { email }, update: {}, create: { email, passwordHash: "" } });
+      return true;
+    },
+    async jwt({ token, user, account }) {
+      if (user && account?.provider === "google") {
+        const u = await db.user.findUnique({ where: { email: user.email!.trim().toLowerCase() } });
+        token.id = u?.id;
+        token.remember = true;
+      } else if (user) {
         token.id = user.id;
         token.remember = (user as { remember?: boolean }).remember !== false;
       }

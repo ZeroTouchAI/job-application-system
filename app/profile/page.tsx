@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { refreshFrame } from "../components/AppFrame";
 import { CheckI, FileI } from "../components/jbicons";
 import { Dots } from "../components/materials";
 
-interface ParsedProfile {
+interface ResumeData {
   fullName?: string;
   workExperience?: { employer: string; title: string; startDate?: string; endDate?: string }[];
   technicalSkills?: { name: string; items: string[] }[];
@@ -15,126 +14,95 @@ interface ParsedProfile {
   updatedAt?: string;
 }
 
-export default function ProfilePage() {
-  const [pastedText, setPastedText] = useState("");
-  const [status, setStatus] = useState<"idle" | "saving" | "done">("idle");
+const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+
+/** Add/Edit Resume: your current resume, and a button to upload a new one. */
+export default function ResumePage() {
+  const [current, setCurrent] = useState<ResumeData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [parsed, setParsed] = useState<ParsedProfile | null>(null);
-  const [current, setCurrent] = useState<ParsedProfile | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const hasResume = (current?.workExperience || []).length > 0;
 
-  useEffect(() => {
+  function load() {
     fetch("/api/profile")
       .then((r) => r.json())
-      .then((data) => setCurrent(data.profile || null))
-      .catch(() => {});
-  }, []);
+      .then((d) => setCurrent(d.profile || null))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }
+  useEffect(load, []);
 
-  async function handleSave() {
+  async function upload(file: File) {
     setError(null);
-    setStatus("saving");
+    setNotice(null);
+    setUploading(true);
     try {
-      const res = await fetch("/api/profile/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: pastedText }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Something went wrong processing that.");
-        setStatus("idle");
-        return;
-      }
-      setParsed(data.profile);
-      setStatus("done");
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/profile/parse", { method: "POST", body: form });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "Something went wrong reading that resume.");
+      setNotice(`Resume saved: ${d.profile?.workExperience?.length || 0} roles found.`);
+      load();
       refreshFrame();
-      window.location.reload();
-    } catch {
-      setError("Something went wrong. Please try again.");
-      setStatus("idle");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
-
-  const skillCount = parsed?.technicalSkills?.reduce((n, c) => n + c.items.length, 0) || 0;
 
   return (
     <div>
       <div className="jb-page-head">
-        <h1>{hasResume ? "Update your resume" : "Add your resume"}</h1>
+        <h1>Your resume</h1>
         <p>
-          Paste your resume text, or your LinkedIn profile text, copied by hand or from LinkedIn&apos;s own data
-          export. Joby only extracts what is written there, and your roles, years of service and skills appear
-          in the sidebar.
+          Upload your resume as a PDF or Word file. Joby only uses what is written in it, and writes each tailored
+          resume from it. Your name, phone, email and address come from your Profile.
         </p>
       </div>
 
+      {error && <div className="jb-error">{error}</div>}
+      {notice && <div className="jb-notice">{notice}</div>}
+
       <div className="jb-panel">
-        {status === "done" && parsed ? (
-          <>
-            <div className="jb-summary">
-              <span className="jb-status-check">
-                <CheckI width={14} height={14} />
-              </span>
-              <div>
-                <b>{parsed.fullName || "Resume saved"}</b>
-                <div className="jb-muted">
-                  {parsed.workExperience?.length || 0} roles and {skillCount} skills found
-                </div>
-              </div>
-            </div>
-            <div className="jb-actions">
-              <Link href="/dashboard" className="jb-btn jb-btn-primary">
-                Go to dashboard
-              </Link>
-              <button
-                className="jb-btn jb-btn-outline"
-                onClick={() => {
-                  setStatus("idle");
-                  setParsed(null);
-                  setPastedText("");
-                }}
-              >
-                Paste something else
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="jb-panel-title">
-              <span className="jb-ico-box">
-                <FileI width={18} height={18} />
-              </span>
-              Resume text
-            </h2>
-            <p className="jb-panel-sub">One resume is all you need. Pasting a new one replaces the current one.</p>
-
-            {error && <div className="jb-error">{error}</div>}
-
-            <div className="jb-field">
-              <textarea
-                value={pastedText}
-                onChange={(e) => setPastedText(e.target.value)}
-                placeholder="Paste resume or LinkedIn profile text here..."
-                aria-label="Resume text"
-              />
-            </div>
-            <div className="jb-actions">
-              <button
-                className="jb-btn jb-btn-primary"
-                disabled={status === "saving" || pastedText.trim().length < 40}
-                onClick={handleSave}
-              >
-                {status === "saving" ? <>Reading your resume<Dots /></> : "Save resume"}
-              </button>
-              <Link href="/dashboard" className="jb-muted">
-                Skip for now
-              </Link>
-            </div>
-          </>
-        )}
+        <h2 className="jb-panel-title">
+          <span className="jb-ico-box">
+            <FileI width={18} height={18} />
+          </span>
+          {hasResume ? "Upload a new resume" : "Upload your resume"}
+        </h2>
+        <p className="jb-panel-sub">
+          PDF, Word (.docx) or text file, up to 5 MB. {hasResume ? "A new upload replaces your current resume." : ""}
+        </p>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+          hidden
+          onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+        />
+        <button className="jb-btn jb-btn-primary" disabled={uploading} onClick={() => fileRef.current?.click()}>
+          {uploading ? (
+            <>
+              Reading your resume
+              <Dots />
+            </>
+          ) : hasResume ? (
+            "Upload new resume"
+          ) : (
+            "Upload resume"
+          )}
+        </button>
       </div>
 
-      {hasResume && current && status !== "done" && (
+      {loading ? (
+        <div className="jb-empty-row">Loading…</div>
+      ) : hasResume && current ? (
         <div className="jb-panel jb-resume-view">
           <h2 className="jb-panel-title">
             <span className="jb-ico-box">
@@ -144,7 +112,7 @@ export default function ProfilePage() {
           </h2>
           <p className="jb-panel-sub">
             {current.fullName || "Saved resume"}
-            {current.updatedAt ? ` \u00b7 last updated ${new Date(current.updatedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}` : ""}
+            {current.updatedAt ? ` \u00b7 last updated ${fmt(current.updatedAt)}` : ""}
           </p>
           <b>Roles</b>
           <ul>
@@ -179,16 +147,15 @@ export default function ProfilePage() {
           )}
           {current.resumeText ? (
             <details>
-              <summary>Show the text you pasted last time</summary>
+              <summary>Show the full text of your current resume</summary>
               <pre>{current.resumeText}</pre>
-              <button className="jb-btn jb-btn-outline jb-btn-sm" onClick={() => setPastedText(current.resumeText || "")}>
-                Copy it into the box above to edit
-              </button>
             </details>
           ) : (
-            <p className="jb-muted">The original text wasn&apos;t kept for this resume. Joby keeps it from your next save.</p>
+            <p className="jb-muted">The full text wasn&apos;t kept for this resume. Joby keeps it from your next upload.</p>
           )}
         </div>
+      ) : (
+        <div className="jb-empty-row">No resume yet. Upload one above to get started.</div>
       )}
 
       <div className="jb-trust">

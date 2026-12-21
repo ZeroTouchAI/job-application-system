@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AuthShell from "../components/AuthShell";
+import GoogleButton from "../components/GoogleButton";
 import { ArrowIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "../components/authicons";
 
 export default function RegisterPage() {
@@ -50,6 +51,7 @@ export default function RegisterPage() {
 
   return (
     <AuthShell title="Create Your Account" subtitle="Start finding jobs across Canada">
+      <GoogleButton />
       <form onSubmit={handleSubmit} className="au-form">
         {error && <div className="au-error">{error}</div>}
 

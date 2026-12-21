@@ -20,3 +20,6 @@
 .an-modal-value { grid-column: 1; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
 .an-modal-item .jb-btn { grid-column: 2; grid-row: 1 / span 2; }
 .an-modal-foot { margin-top: 14px; }
+
+/* "Add a question" sits above the list. */
+.an-add { margin: 0 0 22px; padding: 0 0 20px; border-top: 0; border-bottom: 1px solid var(--jb-line); }

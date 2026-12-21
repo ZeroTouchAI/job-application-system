@@ -8,6 +8,7 @@ import { Dots, openApplication, useMaterials } from "../components/materials";
 import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
 import { PostedLines } from "../components/JobInfo";
+import { courseLink } from "../../lib/affiliates";
 
 interface Item {
   id: string;
@@ -30,7 +31,10 @@ interface Item {
   postedExact?: boolean;
   addedAt?: string;
   savedAt: string;
+  keywordsMissing: string[];
 }
+
+const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
 
 export default function InterestedPage() {
   const [items, setItems] = useState<Item[]>([]);
@@ -95,6 +99,15 @@ export default function InterestedPage() {
       </div>
 
       {(error || materials.error) && <div className="jb-error">{error || materials.error}</div>}
+      {(() => {
+        const stale = items.filter((i) => daysSince(i.savedAt) >= 3).length;
+        return stale > 0 ? (
+          <div className="jb-nudge">
+            <b>Don&apos;t forget to apply.</b> You saved {stale} job{stale === 1 ? "" : "s"} 3 or more days ago.
+            Postings often close within a few weeks.
+          </div>
+        ) : null;
+      })()}
       {loading && <div className="jb-empty-row">Loading…</div>}
 
       {!loading && items.length === 0 && (
@@ -127,6 +140,17 @@ export default function InterestedPage() {
                 </span>
               </div>
               <PostedLines card={item} savedAt={item.savedAt} />
+              {daysSince(item.savedAt) >= 3 && <span className="jb-stale">Waiting {daysSince(item.savedAt)} days: apply soon</span>}
+              {item.keywordsMissing.length > 0 && (
+                <div className="jb-gap">
+                  <span>Not on your resume yet:</span>
+                  {item.keywordsMissing.map((k) => (
+                    <a key={k} href={courseLink(k)} target="_blank" rel="noreferrer" title={`Find a course on ${k}`}>
+                      {k} <small>Learn &rarr;</small>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           <div className="jb-job-actions">

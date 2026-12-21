@@ -42,8 +42,28 @@ export async function GET() {
     return { date: d, found: perDay.get(d) || 0 };
   });
 
+  // Applications this week (from Monday) and how many weeks in a row had one.
+  const weekStart = (d: Date) => {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x.getTime();
+  };
+  const appliedDates = await db.application.findMany({
+    where: { userId, appliedAt: { not: null } },
+    select: { appliedAt: true },
+  });
+  const weeks = new Set(appliedDates.map((a: { appliedAt: Date | null }) => weekStart(a.appliedAt!)));
+  const thisWeek = weekStart(new Date());
+  const appliedThisWeek = appliedDates.filter((a: { appliedAt: Date | null }) => weekStart(a.appliedAt!) === thisWeek).length;
+  let streak = 0;
+  // ponytail: assumes 7-day weeks; a DST change can skew one week boundary by an hour.
+  for (let w = weeks.has(thisWeek) ? thisWeek : thisWeek - 7 * 86400000; weeks.has(w); w -= 7 * 86400000) streak++;
+
   return NextResponse.json({
     daily,
+    appliedThisWeek,
+    streak,
     found: grouped.reduce((n: number, g: { _count: { _all: number } }) => n + g._count._all, 0),
     interested: count("queued", "drafted"),
     passed: count("rejected"),

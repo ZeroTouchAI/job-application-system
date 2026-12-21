@@ -7,6 +7,21 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.10.0] - 2026-12-20
+### Added
+- Upload your resume as a PDF, Word (.docx) or text file (`unpdf`, `mammoth`). Add/Edit Resume now shows your current resume and an upload button; pasting and "Skip for now" are gone.
+- Countdown to the nightly search and a "Run search now" button at the top right. A manual run covers only your own searches and your own Apify token, at most once every 30 minutes.
+- Reminders: Interested shows "Don't forget to apply" for jobs saved 3+ days ago; Applied shows a follow-up note with a ready-to-copy email after 7 days.
+- Skills gap: each Interested job lists skills it asks for that aren't on your resume, each linking to a course (`courseLink` in `lib/affiliates.ts`, ready for an affiliate prefix).
+- Interview prep on Applied jobs: likely questions, what each is testing, how to answer from your own experience, and questions to ask them (your Groq key).
+- Weekly progress in the stats bar: applications this week and a weekly streak.
+- Continue with Google on Log in and Sign up, on once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
+- Opt-in morning summary email after the nightly search (`lib/digest.ts`, Resend). Off until `RESEND_API_KEY` and `EMAIL_FROM` are set.
+### Changed
+- Profile: every field is required, and the email is the contact email for your resume, separate from your login. Uploading a resume no longer overwrites your profile details.
+- How it works moved to the sidebar above API Keys. Sidebar searches scroll when there are many, and each shows Edit; clicking one opens it for editing.
+- Spacing fixed between "Add a question" and the first answer on Saved Answers.
+
 ## [0.9.0] - 2026-12-20
 ### Added
 - "How it works" guide (button at the top right). It opens by itself once per visit while no Groq key is connected, with an "Add my keys" button. The API Keys button in the sidebar shows an orange dot until then.
