@@ -393,7 +393,10 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           <span className="jb-brand-tile">
             <img src="/joby-logo.png" alt="" width={32} height={32} />
           </span>
-          <span>Joby</span>
+          <span className="jb-brand-name">
+            Joby
+            <small className="jb-brand-sub">job application system</small>
+          </span>
         </Link>
 
         <div className="jb-user">
@@ -441,7 +444,9 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
                 title="Delete this search"
                 onClick={() => deleteSearch(c.id, c.niche)}
               >
-                &times;
+                <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+                  <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
           ))}
