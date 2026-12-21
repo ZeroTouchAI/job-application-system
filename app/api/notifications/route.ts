@@ -38,12 +38,12 @@ export async function GET() {
   if (!p || !(p.workExperience as unknown[] | null)?.length)
     items.push({ key: "setup-resume", text: "Upload your resume to start getting matches.", href: "/profile", tone: "warn" });
   if (user?.lastSyncNewCount && user.lastSyncAt && daysAgo(user.lastSyncAt) < 1)
-    items.push({ key: `new-${user.lastSyncAt.toISOString()}`, text: `${user.lastSyncNewCount} new jobs matched you in the last search.`, href: "/dashboard", tone: "new" });
+    items.push({ key: `new-${user.lastSyncAt.toISOString()}`, text: `${user.lastSyncNewCount} new jobs matched you in the last search.`, href: "/list", tone: "new" });
 
   for (const a of apps) {
     const job = `${a.jobPosting.title} at ${a.jobPosting.company}`;
     if ((a.status === "queued" || a.status === "drafted") && daysAgo(a.swipedAt ?? a.createdAt) >= 3)
-      items.push({ key: `apply-${a.id}`, text: `Did you apply for ${job} yet? Saved ${daysAgo(a.swipedAt ?? a.createdAt)} days ago.`, href: "/interested", tone: "apply" });
+      items.push({ key: `apply-${a.id}`, text: `Did you apply for ${job} yet? Saved ${daysAgo(a.swipedAt ?? a.createdAt)} days ago.`, href: `/interested?job=${a.id}`, tone: "apply" });
     if (a.status === "applied" && a.appliedAt && daysAgo(a.appliedAt) >= 7)
       items.push({ key: `reply-${a.id}`, text: `Any reply about ${job}? Got an interview? Applied ${daysAgo(a.appliedAt)} days ago.`, href: "/applied?status=applied", tone: "follow" });
     if (a.status === "interview" && daysAgo(a.updatedAt) >= 5)

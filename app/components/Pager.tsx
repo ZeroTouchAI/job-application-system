@@ -26,6 +26,8 @@ export function usePaged<T>(items: T[], size: number, noun = "jobs") {
     setPage(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  /** Jump to the page holding item number `index` (0-based), without scrolling to the top. */
+  const showIndex = (index: number) => setPage(Math.floor(index / size) + 1);
   const pager =
     items.length > size ? (
       <div className="jb-pager-row">
@@ -51,5 +53,5 @@ export function usePaged<T>(items: T[], size: number, noun = "jobs") {
         </span>
       </div>
     ) : null;
-  return { pageItems: items.slice((p - 1) * size, p * size), pager };
+  return { pageItems: items.slice((p - 1) * size, p * size), pager, showIndex };
 }

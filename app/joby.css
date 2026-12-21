@@ -215,6 +215,8 @@
 .jb-pager button:disabled { opacity: 0.4; cursor: default; }
 
 .jb-job { padding: 18px; margin-bottom: 14px; background: var(--jb-surface); border-radius: 18px; box-shadow: 0 6px 20px rgba(91, 67, 230, 0.1); }
+/* The job a reminder pointed at: a short glow so the eye lands on it. */
+.jb-job-focus { box-shadow: 0 0 0 3px var(--jb-purple), 0 6px 20px rgba(91, 67, 230, 0.25); transition: box-shadow 0.4s ease; }
 .jb-job-top { display: flex; align-items: flex-start; gap: 14px; }
 .jb-job-main { flex: 1; min-width: 0; }
 .jb-job-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 6px; }

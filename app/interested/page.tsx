@@ -40,7 +40,8 @@ const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTim
 export default function InterestedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
-  const { pageItems, pager } = usePaged(items, 4);
+  const { pageItems, pager, showIndex } = usePaged(items, 4);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [answersFor, setAnswersFor] = useState<Item | null>(null);
@@ -65,6 +66,22 @@ export default function InterestedPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // ?job=<id> (from a "Did you apply" reminder): open the page that job is on, scroll to it, and light it up.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("job");
+    const index = id ? items.findIndex((i) => i.id === id) : -1;
+    if (index < 0) return;
+    showIndex(index);
+    setFocusId(id);
+    const t = setTimeout(() => document.getElementById(`job-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    const off = setTimeout(() => setFocusId(null), 4000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(off);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
 
   const materials = useMaterials((id) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: "drafted" } : i)));
@@ -122,7 +139,7 @@ export default function InterestedPage() {
       )}
 
       {pageItems.map((item) => (
-        <article className="jb-job" key={item.id}>
+        <article className={`jb-job${focusId === item.id ? " jb-job-focus" : ""}`} id={`job-${item.id}`} key={item.id}>
           <div className="jb-job-top">
             <JobLogo company={item.company} logoUrl={item.logoUrl} size={52} />
             <div className="jb-job-main">
