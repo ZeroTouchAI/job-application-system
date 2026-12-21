@@ -78,7 +78,6 @@ const NAV = [
   { href: "/interested", label: "Interested", match: ["/interested", "/queue"], Icon: HeartI },
   { href: "/passed", label: "Passed", match: ["/passed"], Icon: BanI },
   { href: "/applied", label: "Applied", match: ["/applied"], Icon: CheckI },
-  { href: "/removed", label: "Removed", match: ["/removed"], Icon: TrashI },
   { href: "/answers", label: "Saved Answers", match: ["/answers"], Icon: PencilI },
   { href: "/jobs", label: "Add/Edit Jobs", match: ["/jobs"], Icon: BriefcaseI },
 ];
