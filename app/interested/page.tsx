@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
-import { openApplication, useMaterials } from "../components/materials";
+import { Dots, openApplication, useMaterials } from "../components/materials";
 import AnswersModal from "../components/AnswersModal";
 import { BriefcaseI } from "../components/jbicons";
 import { PostedLines } from "../components/JobInfo";
@@ -86,9 +86,6 @@ export default function InterestedPage() {
   return (
     <div>
       <div className="jb-page-head">
-        <Link href="/answers" className="jb-btn jb-btn-outline jb-btn-sm" style={{ float: "right" }}>
-          Edit saved answers
-        </Link>
         <h1>Interested Jobs</h1>
         <p>
           These are the jobs you&apos;re interested in. Generate your documents, finish the
@@ -139,10 +136,10 @@ export default function InterestedPage() {
               return (
                 <>
                   <button className="jb-btn jb-btn-primary" disabled={busy} onClick={() => materials.generate(item, false)}>
-                    {busy && !materials.withCover ? "Generating..." : `${again} Resume`}
+                    {busy && !materials.withCover ? <>Generating<Dots /></> : `${again} Resume`}
                   </button>
                   <button className="jb-btn jb-btn-primary" disabled={busy} onClick={() => materials.generate(item, true)}>
-                    {busy && materials.withCover ? "Generating..." : `${again} Resume + Cover Letter`}
+                    {busy && materials.withCover ? <>Generating<Dots /></> : `${again} Resume + Cover Letter`}
                   </button>
                 </>
               );
@@ -172,7 +169,7 @@ export default function InterestedPage() {
               Mark as Applied
             </button>
             <button className="jb-btn jb-btn-amber" onClick={() => setAnswersFor(item)}>
-              Saved Answers
+              Open Saved Answers
             </button>
             <button
               className="jb-btn jb-btn-outline jb-btn-danger"

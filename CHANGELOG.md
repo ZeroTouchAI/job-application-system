@@ -7,6 +7,17 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.9.0] - 2026-12-20
+### Added
+- "How it works" guide (button at the top right). It opens by itself once per visit while no Groq key is connected, with an "Add my keys" button. The API Keys button in the sidebar shows an orange dot until then.
+- The API Keys page has numbered steps and links for getting each key, and a green "Connected" badge once a key is saved.
+- Bouncing dots and a "Writing your resume..." card while Joby works, so you can see it's busy.
+- Add/Edit Resume shows your current resume (roles, skills, certifications) and, from your next save, the text you pasted, with a button to edit it.
+- A countdown to the next nightly job search next to "New jobs per day".
+### Changed
+- Saved Answers is in the top menu after Applied. "Add a question" sits at the top of the page, Save at the bottom. On Interested the button is "Open Saved Answers" and the old page link is gone.
+- The API Keys button matches Log Out and sits just above it.
+
 ## [0.8.1] - 2026-12-20
 ### Changed
 - Keys moved off the Profile page to their own API Keys page (`/keys`), opened from a button above Log Out.

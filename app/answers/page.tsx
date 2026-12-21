@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { STANDARD_ANSWERS, customKey, isStandardKey } from "../../lib/answers";
 import { PlusI, TrashI } from "../components/jbicons";
+import { Dots } from "../components/materials";
 import "../answers.css";
 
 interface Row {
@@ -146,11 +147,6 @@ export default function AnswersPage() {
           <div className="jb-muted">Loading...</div>
         ) : (
           <>
-            <div className="an-list">
-              {STANDARD_ANSWERS.map((a) => field(a.key, a.label, a.placeholder))}
-              {custom.map((c) => field(c.key, c.label, undefined, true))}
-            </div>
-
             <div className="an-add">
               <input
                 type="text"
@@ -170,9 +166,14 @@ export default function AnswersPage() {
               </button>
             </div>
 
+            <div className="an-list">
+              {STANDARD_ANSWERS.map((a) => field(a.key, a.label, a.placeholder))}
+              {custom.map((c) => field(c.key, c.label, undefined, true))}
+            </div>
+
             <div className="jb-actions">
               <button className="jb-btn jb-btn-primary" onClick={save} disabled={saving}>
-                {saving ? "Saving..." : "Save answers"}
+                {saving ? <>Saving<Dots /></> : "Save answers"}
               </button>
               <span className="jb-muted">Clear a field and save to forget that answer.</span>
             </div>

@@ -6,12 +6,14 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { InFrameContext } from "./frameContext";
 import MoreFromMakers from "./MoreFromMakers";
-import { useMaterials } from "./materials";
+import GuideModal from "./GuideModal";
+import { Dots, useMaterials } from "./materials";
 import { formatAreas } from "../../lib/areas";
 import { careerSummary, roleSpan } from "../../lib/resumeStats";
 import {
   BanI,
   BriefcaseI,
+  BulbI,
   CheckI,
   ChevronI,
   FileI,
@@ -67,6 +69,7 @@ const NAV = [
   { href: "/interested", label: "Interested", match: ["/interested", "/queue"], Icon: HeartI },
   { href: "/passed", label: "Passed", match: ["/passed"], Icon: BanI },
   { href: "/applied", label: "Applied", match: ["/applied"], Icon: CheckI },
+  { href: "/answers", label: "Saved Answers", match: ["/answers"], Icon: PencilI },
   { href: "/jobs", label: "Add/Edit Jobs", match: ["/jobs"], Icon: BriefcaseI },
 ];
 
@@ -133,7 +136,9 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
       {daily.length > 0 && (
         <div className="jb-daily">
           <div className="jb-daily-head">
-            <span>New jobs per day</span>
+            <span>
+              New jobs per day <NextSearch />
+            </span>
             <small>
               {dayName(daily[0].date)} to today &middot; {daily.reduce((n, d) => n + d.found, 0)} total
             </small>
@@ -163,6 +168,30 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
   );
 }
 
+/**
+ * The nightly search runs from GitHub Actions at 08:00 UTC
+ * (.github/workflows/sync-jobs.yml). GitHub can start it up to an hour late.
+ */
+function NextSearch() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null) return null;
+  const next = new Date(now);
+  next.setUTCHours(8, 0, 0, 0);
+  if (next.getTime() <= now) next.setUTCDate(next.getUTCDate() + 1);
+  const mins = Math.round((next.getTime() - now) / 60000);
+  const at = next.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return (
+    <em className="jb-next" title="GitHub can start the search up to an hour late.">
+      &middot; next search in {Math.floor(mins / 60)}h {mins % 60}m (about {at})
+    </em>
+  );
+}
+
 function initialsOf(name?: string) {
   return name
     ? name
@@ -186,6 +215,24 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [current, setCurrent] = useState<Current | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [keysMissing, setKeysMissing] = useState(false);
+  const [guide, setGuide] = useState(false);
+
+  // Nudge once per visit when Groq isn't connected yet.
+  useEffect(() => {
+    fetch("/api/account/keys")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        const missing = !d.groq;
+        setKeysMissing(missing);
+        if (missing && window.location.pathname !== "/keys" && !sessionStorage.getItem("joby-guide-seen")) {
+          sessionStorage.setItem("joby-guide-seen", "1");
+          setGuide(true);
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
 
   // Remember the look the user picked on this device.
   useEffect(() => {
@@ -313,8 +360,9 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           ))}
         </div>
 
-        <Link href="/keys" className={`jb-ghost-btn jb-keys-btn${isActive(["/keys"]) ? " on" : ""}`}>
-          <SparkleI width={14} height={14} /> API Keys
+        <Link href="/keys" className={`jb-logout jb-keys-link${isActive(["/keys"]) ? " on" : ""}`}>
+          <SparkleI width={16} height={16} /> API Keys
+          {keysMissing && <span className="jb-keys-dot" title="Not connected yet" />}
         </Link>
         <button className="jb-logout" onClick={() => signOut({ callbackUrl: "/login" })}>
           <LogoutI width={16} height={16} /> Log Out
@@ -333,6 +381,10 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="jb-top-right">
+            <button className="jb-theme" onClick={() => setGuide(true)} title="How Joby works">
+              <BulbI width={18} height={18} />
+              <span>How it works</span>
+            </button>
             <button
               className="jb-theme"
               onClick={toggleTheme}
@@ -458,7 +510,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
                   disabled={materials.generatingId === current.id}
                   onClick={() => materials.generate(current)}
                 >
-                  {materials.generatingId === current.id ? "Generating..." : "Generate Now \u2192"}
+                  {materials.generatingId === current.id ? <>Generating<Dots /></> : "Generate Now \u2192"}
                 </button>
                 {materials.error && <div className="jb-cta-error">{materials.error}</div>}
               </div>
@@ -487,6 +539,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
       </nav>
 
       {materials.modal}
+      {guide && <GuideModal needsKeys={keysMissing} onClose={() => setGuide(false)} />}
     </div>
   );
 }

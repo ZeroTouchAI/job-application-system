@@ -40,6 +40,7 @@ export async function POST(req: NextRequest) {
         certifications: data.certifications,
         technicalSkills: data.technicalSkills,
         knownGaps: data.knownGaps,
+        resumeText: text,
       },
       create: {
         userId,
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
         certifications: data.certifications,
         technicalSkills: data.technicalSkills,
         knownGaps: data.knownGaps,
+        resumeText: text,
       },
     });
 

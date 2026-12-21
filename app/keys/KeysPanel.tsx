@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { APIFY_SIGNUP, GROQ_SIGNUP } from "../../lib/affiliates";
+import { Dots } from "../components/materials";
 
 type Hints = { groq: string | null; apify: string | null };
 
@@ -48,21 +49,25 @@ export default function KeysPanel() {
     which: "groq" | "apify",
     title: string,
     what: string,
-    link: string,
-    linkText: string,
+    steps: React.ReactNode[],
     value: string,
     set: (v: string) => void
   ) => (
     <div className="jb-field full">
       <label htmlFor={`key-${which}`}>
-        {title} {hints[which] ? <span className="jb-muted">(saved {hints[which]})</span> : null}
+        {title}{" "}
+        {hints[which] ? (
+          <span className="jb-key-saved">&#10003; Connected ({hints[which]})</span>
+        ) : (
+          <span className="jb-muted">Not connected</span>
+        )}
       </label>
-      <div className="jb-hint" style={{ marginBottom: 6 }}>
-        {what}{" "}
-        <a className="jb-link" href={link} target="_blank" rel="noreferrer">
-          {linkText}
-        </a>
-      </div>
+      <div className="jb-hint">{what}</div>
+      <ol className="jb-key-steps">
+        {steps.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
+      </ol>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
           id={`key-${which}`}
@@ -74,7 +79,7 @@ export default function KeysPanel() {
           style={{ flex: "1 1 260px" }}
         />
         <button className="jb-btn jb-btn-primary" disabled={!value.trim() || busy !== null} onClick={() => save(which, value)}>
-          {busy === which ? "Checking..." : "Save"}
+          {busy === which ? <>Checking<Dots /></> : "Save"}
         </button>
         {hints[which] && (
           <button className="jb-btn jb-btn-outline jb-btn-danger" disabled={busy !== null} onClick={() => save(which, "")}>
@@ -95,18 +100,27 @@ export default function KeysPanel() {
         {row(
           "groq",
           "Groq key (needed to write resumes and cover letters)",
-          "Free, no credit card. Sign in, click Create API Key, copy it here.",
-          GROQ_SIGNUP,
-          "Get a free Groq key",
+          "Free, no credit card. Takes about a minute.",
+          [
+            <>Open <a className="jb-link" href={GROQ_SIGNUP} target="_blank" rel="noreferrer">console.groq.com/keys</a> (opens in a new tab).</>,
+            <>Sign in or sign up. &ldquo;Continue with Google&rdquo; is the quickest.</>,
+            <>Click <b>Create API Key</b>, type the name <b>Joby</b>, then click <b>Submit</b>.</>,
+            <>Click the copy button next to the key. It starts with <code>gsk_</code> and is only shown once.</>,
+            <>Paste it in the box below and click <b>Save</b>.</>,
+          ],
           groq,
           setGroq
         )}
         {row(
           "apify",
           "Apify token (optional: adds Indeed and LinkedIn jobs)",
-          "Apify's free plan includes $5 of credit a month, which covers Joby's nightly search. Indeed and LinkedIn don't allow scraping in their terms, so this is your choice. Find the token under Settings > API & Integrations.",
-          APIFY_SIGNUP,
-          "Create a free Apify account",
+          "Apify's free plan includes $5 of credit a month, which covers Joby's nightly search. Indeed and LinkedIn don't allow scraping in their terms, so this is your choice.",
+          [
+            <>Create a free account at <a className="jb-link" href={APIFY_SIGNUP} target="_blank" rel="noreferrer">apify.com</a> (no credit card needed).</>,
+            <>In the Apify Console, click <b>Settings</b> at the bottom of the left menu, then the <b>API &amp; Integrations</b> tab.</>,
+            <>Copy your <b>Personal API token</b> (or click <b>+ Create new token</b> and name it <b>Joby</b>). It starts with <code>apify_api_</code>.</>,
+            <>Paste it in the box below and click <b>Save</b>.</>,
+          ],
           apify,
           setApify
         )}

@@ -43,6 +43,17 @@ function downloadBase64Docx(base64: string, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Three bouncing dots: shows work is happening. */
+export function Dots() {
+  return (
+    <span className="jb-dots" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 /**
  * Opens the employer's application in a window on the right half of the
  * screen, so it sits side by side with Joby. Falls back to a normal new tab
@@ -116,6 +127,14 @@ export function useMaterials(onDone?: (id: string) => void) {
     }
   }
 
+  const working = generatingId ? (
+    <div className="jb-working" role="status" aria-live="polite">
+      Writing your {withCover ? "resume and cover letter" : "resume"}
+      <Dots />
+      <small>This can take up to a minute.</small>
+    </div>
+  ) : null;
+
   const modal = ready ? (
     <div className="modal-overlay" onClick={() => setReady(null)}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -170,7 +189,9 @@ export function useMaterials(onDone?: (id: string) => void) {
         )}
       </div>
     </div>
-  ) : null;
+  ) : (
+    working
+  );
 
   return { generate, generatingId, withCover, error, clearError: () => setError(null), modal };
 }

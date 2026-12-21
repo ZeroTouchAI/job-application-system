@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { CheckI, FileI } from "../components/jbicons";
+import { Dots } from "../components/materials";
 
 interface ParsedProfile {
   fullName?: string;
-  workExperience?: { employer: string; title: string }[];
+  workExperience?: { employer: string; title: string; startDate?: string; endDate?: string }[];
   technicalSkills?: { name: string; items: string[] }[];
+  certifications?: { name: string }[];
+  resumeText?: string | null;
+  updatedAt?: string;
 }
 
 export default function ProfilePage() {
@@ -16,12 +20,13 @@ export default function ProfilePage() {
   const [status, setStatus] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ParsedProfile | null>(null);
-  const [hasResume, setHasResume] = useState(false);
+  const [current, setCurrent] = useState<ParsedProfile | null>(null);
+  const hasResume = (current?.workExperience || []).length > 0;
 
   useEffect(() => {
     fetch("/api/profile")
       .then((r) => r.json())
-      .then((data) => setHasResume(((data.profile?.workExperience || []).length || 0) > 0))
+      .then((data) => setCurrent(data.profile || null))
       .catch(() => {});
   }, []);
 
@@ -119,7 +124,7 @@ export default function ProfilePage() {
                 disabled={status === "saving" || pastedText.trim().length < 40}
                 onClick={handleSave}
               >
-                {status === "saving" ? "Processing..." : "Save resume"}
+                {status === "saving" ? <>Reading your resume<Dots /></> : "Save resume"}
               </button>
               <Link href="/dashboard" className="jb-muted">
                 Skip for now
@@ -128,6 +133,63 @@ export default function ProfilePage() {
           </>
         )}
       </div>
+
+      {hasResume && current && status !== "done" && (
+        <div className="jb-panel jb-resume-view">
+          <h2 className="jb-panel-title">
+            <span className="jb-ico-box">
+              <CheckI width={18} height={18} />
+            </span>
+            Your current resume
+          </h2>
+          <p className="jb-panel-sub">
+            {current.fullName || "Saved resume"}
+            {current.updatedAt ? ` \u00b7 last updated ${new Date(current.updatedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}` : ""}
+          </p>
+          <b>Roles</b>
+          <ul>
+            {(current.workExperience || []).map((r, i) => (
+              <li key={i}>
+                {r.title} at {r.employer}
+                {r.startDate ? ` (${r.startDate} to ${r.endDate || "present"})` : ""}
+              </li>
+            ))}
+          </ul>
+          {(current.technicalSkills || []).length > 0 && (
+            <>
+              <b>Skills</b>
+              <ul>
+                {(current.technicalSkills || []).map((c) => (
+                  <li key={c.name}>
+                    {c.name}: {c.items.join(", ")}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {(current.certifications || []).length > 0 && (
+            <>
+              <b>Certifications</b>
+              <ul>
+                {(current.certifications || []).map((c) => (
+                  <li key={c.name}>{c.name}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {current.resumeText ? (
+            <details>
+              <summary>Show the text you pasted last time</summary>
+              <pre>{current.resumeText}</pre>
+              <button className="jb-btn jb-btn-outline jb-btn-sm" onClick={() => setPastedText(current.resumeText || "")}>
+                Copy it into the box above to edit
+              </button>
+            </details>
+          ) : (
+            <p className="jb-muted">The original text wasn&apos;t kept for this resume. Joby keeps it from your next save.</p>
+          )}
+        </div>
+      )}
 
       <div className="jb-trust">
         <span>Never invented. Only what you wrote</span>

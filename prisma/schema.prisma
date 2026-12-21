@@ -85,6 +85,9 @@ model Profile {
   /// from ever implying the user has something they don't.
   knownGaps String[] @default([])
 
+  /// The text the user last pasted, so they can see their previous resume.
+  resumeText String?
+
   updatedAt DateTime @updatedAt
 }
 
