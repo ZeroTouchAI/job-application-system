@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { refreshFrame } from "../components/AppFrame";
-import { PlusI, SearchI, TrashI, PencilI } from "../components/jbicons";
-import { parseAreas } from "../../lib/areas";
+import { PlusI, SearchI, PencilI } from "../components/jbicons";
 
 interface SearchCriteria {
   id: string;
@@ -25,7 +24,7 @@ const splitList = (v: string): string[] =>
 
 export default function JobSearchSettingsPage() {
   const [list, setList] = useState<SearchCriteria[]>([]);
-  const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -57,10 +56,25 @@ export default function JobSearchSettingsPage() {
         const c = (d.criteria || []).find((x: SearchCriteria) => x.id === id);
         if (c) startEdit(c);
       })
-      .catch(() => setError("Couldn't load your saved searches."))
-      .finally(() => setLoading(false));
+      .catch(() => setError("Couldn't load your saved searches."));
   }
   useEffect(load, []);
+
+  // A search was deleted from the sidebar: re-read, and drop the form if it was open on that search.
+  useEffect(() => {
+    const on = () =>
+      fetch("/api/user/search-settings")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d) return;
+          const next: SearchCriteria[] = d.criteria || [];
+          setList(next);
+          if (editingId && !next.some((c) => c.id === editingId)) resetForm();
+        })
+        .catch(() => {});
+    window.addEventListener("joby-searches", on);
+    return () => window.removeEventListener("joby-searches", on);
+  });
 
   // Sidebar card clicked while this page is already open.
   useEffect(() => {
@@ -176,25 +190,14 @@ export default function JobSearchSettingsPage() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm("Remove this search?")) return;
-    setList((prev) => prev.filter((c) => c.id !== id));
-    try {
-      const res = await fetch(`/api/user/search-settings/${id}`, { method: "DELETE" });
-      if (!res.ok) load();
-      window.dispatchEvent(new Event("joby-searches"));
-    } catch {
-      load();
-    }
-  }
-
   return (
     <div>
       <div className="jb-page-head">
         <h1>Add/Edit Jobs</h1>
         <p>
           Each search is a job title plus the areas you want it in. Joby only shows jobs inside those areas.
-          Remote jobs appear only if you switch remote on.
+          Remote jobs appear only if you switch remote on. Your searches are in the left sidebar: tap Edit to change one,
+          or the red &times; to delete it.
         </p>
       </div>
 
@@ -279,9 +282,9 @@ export default function JobSearchSettingsPage() {
           </div>
         </div>
 
-        <details className="jb-more">
-          <summary>More options</summary>
-          <div className="jb-form-grid" style={{ marginTop: 12 }}>
+        <div className="jb-more">
+          <h3 className="jb-more-title">More options</h3>
+          <div className="jb-form-grid">
             <div className="jb-field full">
               <label htmlFor="keywords">Additional keywords</label>
               <input id="keywords" type="text" value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="e.g. critical facilities, HVAC, Excel" />
@@ -301,7 +304,7 @@ export default function JobSearchSettingsPage() {
               <div className="jb-hint">Comma-separated. Any feed you have legitimate access to.</div>
             </div>
           </div>
-        </details>
+        </div>
 
         <div className="jb-actions">
           <button className="jb-btn jb-btn-primary" onClick={handleSave} disabled={saving}>
@@ -316,54 +319,6 @@ export default function JobSearchSettingsPage() {
         </div>
       </div>
 
-      <h2 className="jb-section">Your searches</h2>
-      {loading && <div className="jb-muted">Loading...</div>}
-      {!loading && list.length === 0 && <div className="jb-empty-row">No searches saved yet. Add one above.</div>}
-
-      <div className="jb-saved-list">
-        {list.map((c) => {
-          const parsed = parseAreas(c.location);
-          const chips = [...parsed.cities, ...parsed.provinces];
-          return (
-            <div className="jb-saved" key={c.id}>
-              <div className="jb-saved-main">
-                <div className="jb-saved-title">{c.niche}</div>
-                <div className="jb-saved-areas">
-                  <span className="jb-badge">{c.country === "US" ? "United States" : "Canada"}</span>
-                  {chips.length === 0 && <span className="jb-muted">Anywhere</span>}
-                  {(c.location || "")
-                    .split(",")
-                    .map((x) => x.trim())
-                    .filter(Boolean)
-                    .map((a) => (
-                      <span className="jb-areachip" key={a} style={{ paddingRight: 12 }}>
-                        {a}
-                      </span>
-                    ))}
-                  {c.remoteOnly && <span className="jb-badge jb-badge-remote">Remote included</span>}
-                </div>
-                {(c.keywords.length > 0 || c.greenhouseBoards.length + c.leverBoards.length + c.rssFeeds.length > 0) && (
-                  <div className="jb-saved-meta">
-                    {c.keywords.length > 0 && <>Keywords: {c.keywords.join(", ")}. </>}
-                    {c.greenhouseBoards.length + c.leverBoards.length > 0 && (
-                      <>{c.greenhouseBoards.length + c.leverBoards.length} company boards. </>
-                    )}
-                    {c.rssFeeds.length > 0 && <>{c.rssFeeds.length} RSS feed{c.rssFeeds.length === 1 ? "" : "s"}.</>}
-                  </div>
-                )}
-              </div>
-              <div className="jb-saved-actions">
-                <button className="jb-btn jb-btn-outline jb-btn-sm" onClick={() => startEdit(c)}>
-                  <PencilI width={14} height={14} /> Edit
-                </button>
-                <button className="jb-btn jb-btn-outline jb-btn-sm jb-btn-danger" onClick={() => handleDelete(c.id)}>
-                  <TrashI width={14} height={14} /> Remove
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }

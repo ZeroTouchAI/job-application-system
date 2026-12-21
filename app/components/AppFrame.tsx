@@ -322,6 +322,17 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
+  async function deleteSearch(id: string, niche: string) {
+    if (!window.confirm(`Delete the "${niche}" search?`)) return;
+    setCriteria((prev) => prev.filter((c) => c.id !== id));
+    try {
+      await fetch(`/api/user/search-settings/${id}`, { method: "DELETE" });
+    } finally {
+      // Re-reads the list here and on the Add/Edit Jobs page (clears the form if it was open on this one).
+      window.dispatchEvent(new Event("joby-searches"));
+    }
+  }
+
   useEffect(() => {
     fetch("/api/profile")
       .then((r) => r.json())
@@ -405,22 +416,32 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             </Link>
           )}
           {criteria.map((c) => (
-            <Link href={`/jobs?edit=${c.id}`} className="jb-search-card"
-              key={c.id}
-              title="Click to edit this search"
-              onClick={() => window.dispatchEvent(new CustomEvent("joby-edit-search", { detail: c.id }))}
-            >
-              <span className="jb-search-title">
-                <TagI width={14} height={14} /> {c.niche}
+            <div className="jb-search-wrap" key={c.id}>
+              <Link href={`/jobs?edit=${c.id}`} className="jb-search-card"
+                title="Click to edit this search"
+                onClick={() => window.dispatchEvent(new CustomEvent("joby-edit-search", { detail: c.id }))}
+              >
+                <span className="jb-search-title">
+                  <TagI width={14} height={14} /> {c.niche}
+                </span>
+                <span className="jb-search-areas">
+                  <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere"} &middot; {c.country === "US" ? "USA" : "Canada"}
+                </span>
+                {c.remoteOnly && <span className="jb-search-remote">+ Remote</span>}
                 <span className="jb-search-edit">
                   <PencilI width={11} height={11} /> Edit
                 </span>
-              </span>
-              <span className="jb-search-areas">
-                <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere"} &middot; {c.country === "US" ? "USA" : "Canada"}
-              </span>
-              {c.remoteOnly && <span className="jb-search-remote">+ Remote</span>}
-            </Link>
+              </Link>
+              <button
+                type="button"
+                className="jb-search-del"
+                aria-label={`Delete the ${c.niche} search`}
+                title="Delete this search"
+                onClick={() => deleteSearch(c.id, c.niche)}
+              >
+                &times;
+              </button>
+            </div>
           ))}
         </div>
 

@@ -514,6 +514,7 @@ body:has(.jb[data-theme="dark"]) { background: #0f0e26; }
 .jb-switch input:focus-visible + i { box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.3); }
 .jb-more { margin-top: 6px; }
 .jb-more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--jb-purple); padding: 6px 0; }
+.jb-more-title { margin: 14px 0 10px; font-weight: 700; font-size: 14px; color: var(--jb-purple); }
 .jb-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
 .jb-error, .jb-notice { padding: 11px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13.5px; border: 1px solid; }
 .jb-error { background: #fdecea; color: #b42318; border-color: #f3c1ba; }
@@ -555,7 +556,13 @@ body:has(.jb[data-theme="dark"]) { background: #0f0e26; }
 /* Sidebar searches scroll on their own once there are many. */
 .jb-side-searches { flex: 1 1 auto; min-height: 80px; overflow-y: auto; margin-right: -6px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.25) transparent; }
 .jb-search-title { display: flex; align-items: center; gap: 6px; }
-.jb-search-edit { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 11px; font-weight: 700; color: #e9e6ff; flex-shrink: 0; }
+.jb-search-edit { align-self: flex-end; margin-top: 2px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 11px; font-weight: 700; color: #e9e6ff; flex-shrink: 0; }
+/* Sidebar search card: red delete circle top right, Edit at the bottom. */
+.jb-search-wrap { position: relative; }
+.jb-search-wrap .jb-search-title { padding-right: 26px; }
+.jb-search-del { position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-size: 16px; line-height: 1; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+.jb-search-del:hover { background: #dc2626; }
+.jb-search-del:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .jb-search-card:hover .jb-search-edit { background: #7c5cff; color: #fff; }
 
 /* Countdown + Run search now (top right). */
