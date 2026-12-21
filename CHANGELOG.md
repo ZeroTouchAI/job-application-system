@@ -7,6 +7,10 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.14.2] - 2026-12-21
+### Added
+- Dashboard swipe card: "i" button in the bottom-right corner opens the same job details popup as List view. Arrow-key swipes pause while it's open; Esc closes it.
+
 ## [0.14.1] - 2026-12-21
 ### Changed
 - Paging: Interested 4, Applied 4, Passed 8 per page.

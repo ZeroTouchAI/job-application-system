@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { JobLogo, LocationLine, MatchRing } from "../components/jobui";
-import { PostedLines } from "../components/JobInfo";
+import { InfoButton, JobDetailsModal, PostedLines } from "../components/JobInfo";
+import type { InfoCard } from "../components/JobInfo";
 import { BriefcaseI, BulbI, HeartFillI, UndoI, XI } from "../components/jbicons";
 
 type Dir = "right" | "left";
@@ -269,6 +270,7 @@ export default function DeckPage() {
   const [dy, setDy] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [more, setMore] = useState(false);
+  const [details, setDetails] = useState<Card | null>(null);
   const [toast, setToast] = useState("");
 
   const start = useRef({ x: 0, y: 0 });
@@ -435,13 +437,17 @@ export default function DeckPage() {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (details) {
+        if (e.key === "Escape") setDetails(null);
+        return;
+      }
       if (e.key === "ArrowRight") commit("right");
       else if (e.key === "ArrowLeft") commit("left");
       else if (e.key.toLowerCase() === "z") undo();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [commit, undo]);
+  }, [commit, undo, details]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (more) return;
@@ -477,6 +483,7 @@ export default function DeckPage() {
 
   return (
     <div className="jb-deck">
+      {details && <JobDetailsModal card={details as unknown as InfoCard} onClose={() => setDetails(null)} />}
       <div className="jb-hero">
         <div>
           <h1>
@@ -575,6 +582,9 @@ export default function DeckPage() {
                   }}
                 >
                   <CardBody card={card} more={more} onMore={() => setMore((v) => !v)} />
+                  <div className="jb-card-info" onPointerDown={(e) => e.stopPropagation()}>
+                    <InfoButton onClick={() => setDetails(card)} />
+                  </div>
 
                   <div className="jb-stamp jb-stamp-like" style={{ opacity: likeOp }}>INTERESTED</div>
                   <div className="jb-stamp jb-stamp-nope" style={{ opacity: nopeOp }}>PASS</div>
