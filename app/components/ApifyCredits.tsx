@@ -26,11 +26,6 @@ export default function ApifyCredits() {
         <span>Apify credits this month</span>
         {u?.connected && !u.error && <b>${(u.left ?? 0).toFixed(2)} left</b>}
       </div>
-      {u?.connected && (
-        <a className="jb-credits-add" href="https://console.apify.com/billing" target="_blank" rel="noreferrer">
-          + Add more credits on Apify
-        </a>
-      )}
       {!u ? (
         <p className="jb-credits-note">Checking…</p>
       ) : !u.connected ? (
@@ -48,6 +43,9 @@ export default function ApifyCredits() {
             ${(u.used ?? 0).toFixed(2)} of ${(u.limit ?? 5).toFixed(2)} used
             {u.resetsAt && ` · resets ${new Date(u.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}
           </p>
+          <a className="jb-btn jb-btn-outline jb-btn-sm jb-credits-add" href="https://console.apify.com/billing" target="_blank" rel="noreferrer">
+            + Add more credits
+          </a>
         </>
       )}
     </div>

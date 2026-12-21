@@ -7,6 +7,13 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.14.1] - 2026-12-21
+### Changed
+- Paging: Interested 4, Applied 4, Passed 8 per page.
+- Applied buttons always show, in order: Interview prep, Got an interview, Got an offer, No reply, View post. The current status shows as a ticked button.
+- "+ Add more credits" is a button under the usage line in the credits block.
+- Clicking a reminder removes it from the bell.
+
 ## [0.14.0] - 2026-12-21
 ### Added
 - "+ Add more credits on Apify" link in the credits block.

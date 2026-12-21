@@ -13,18 +13,22 @@ interface Note {
 }
 
 const SEEN = "joby-seen-notes";
+/** Reminders the user clicked: gone for good on this device. */
+const DONE = "joby-done-notes";
 
 /** Bell beside the Dark button: pulses while there are reminders you haven't opened. */
 export default function NotificationBell() {
   const pathname = usePathname();
   const [items, setItems] = useState<Note[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
+  const [done, setDone] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
       setSeen(JSON.parse(localStorage.getItem(SEEN) || "[]"));
+      setDone(JSON.parse(localStorage.getItem(DONE) || "[]"));
     } catch {
       /* ignore */
     }
@@ -47,12 +51,24 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const unread = items.filter((i) => !seen.includes(i.key)).length;
+  const shown = items.filter((i) => !done.includes(i.key));
+  const unread = shown.filter((i) => !seen.includes(i.key)).length;
+
+  function dismiss(key: string) {
+    const next = [...done, key].slice(-500);
+    setDone(next);
+    setOpen(false);
+    try {
+      localStorage.setItem(DONE, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  }
 
   function toggle() {
     setOpen((v) => !v);
     if (!open && unread) {
-      const next = Array.from(new Set([...seen, ...items.map((i) => i.key)])).slice(-500);
+      const next = Array.from(new Set([...seen, ...shown.map((i) => i.key)])).slice(-500);
       setSeen(next);
       try {
         localStorage.setItem(SEEN, JSON.stringify(next));
@@ -76,9 +92,9 @@ export default function NotificationBell() {
       {open && (
         <div className="jb-bell-menu" role="dialog" aria-label="Reminders">
           <div className="jb-bell-head">Reminders</div>
-          {items.length === 0 && <div className="jb-bell-empty">You&apos;re all caught up.</div>}
-          {items.map((n) => (
-            <Link key={n.key} href={n.href} className={`jb-bell-item tone-${n.tone}`} onClick={() => setOpen(false)}>
+          {shown.length === 0 && <div className="jb-bell-empty">You&apos;re all caught up.</div>}
+          {shown.map((n) => (
+            <Link key={n.key} href={n.href} className={`jb-bell-item tone-${n.tone}`} onClick={() => dismiss(n.key)}>
               {n.text}
             </Link>
           ))}

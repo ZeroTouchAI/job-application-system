@@ -23,7 +23,7 @@ interface Item {
 export default function PassedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
-  const { pageItems, pager } = usePaged(items, 7);
+  const { pageItems, pager } = usePaged(items, 8);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 

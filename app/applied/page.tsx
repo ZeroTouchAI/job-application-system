@@ -108,7 +108,7 @@ function AppliedPageInner() {
   const shown = only
     ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer"))
     : items.filter((i) => i.status !== "no_reply");
-  const { pageItems, pager } = usePaged(shown, 3);
+  const { pageItems, pager } = usePaged(shown, 4);
 
   const load = useCallback(async () => {
     setError(null);
@@ -221,52 +221,28 @@ function AppliedPageInner() {
             </div>
           )}
           <div className="jb-job-actions">
-            {(item.status === "interview" || item.status === "applied") && (
               <button className="jb-btn jb-btn-amber jb-btn-sm" disabled={prepFor?.id === item.id && !prep} onClick={() => interviewPrep(item)}>
                 {prepFor?.id === item.id && !prep && !prepError ? <>Preparing<Dots /></> : "Interview prep"}
               </button>
-            )}
-            {item.status === "applied" && (
+            {(
+              [
+                ["interview", "Got an interview", "jb-btn-primary"],
+                ["offer", "Got an offer", "jb-btn-green"],
+                ["no_reply", "No reply", "jb-btn-outline jb-btn-danger"],
+              ] as const
+            ).map(([st, label, cls]) => (
               <button
-                className="jb-btn jb-btn-primary jb-btn-sm"
-                disabled={busyId === item.id}
-                onClick={() => setStatus(item.id, "interview")}
+                key={st}
+                className={`jb-btn ${cls} jb-btn-sm${item.status === st ? " jb-btn-on" : ""}`}
+                disabled={busyId === item.id || item.status === st}
+                onClick={() => setStatus(item.id, st)}
               >
-                Got an interview
+                {item.status === st ? `✓ ${label}` : label}
               </button>
-            )}
-            {(item.status === "applied" || item.status === "interview") && (
-              <button
-                className="jb-btn jb-btn-outline jb-btn-danger jb-btn-sm"
-                disabled={busyId === item.id}
-                onClick={() => setStatus(item.id, "no_reply")}
-                title="Moves it to No reply, out of your active list"
-              >
-                {item.status === "interview" ? "Didn't get it" : "No reply"}
-              </button>
-            )}
-            {(item.status === "applied" || item.status === "interview") && (
-              <button
-                className="jb-btn jb-btn-green jb-btn-sm"
-                disabled={busyId === item.id}
-                onClick={() => setStatus(item.id, "offer")}
-              >
-                Got an offer
-              </button>
-            )}
-            {item.status === "no_reply" && (
-              <button
-                className="jb-btn jb-btn-outline jb-btn-sm"
-                disabled={busyId === item.id}
-                onClick={() => setStatus(item.id, "interview")}
-                title="They got back to you after all"
-              >
-                They replied: got an interview
-              </button>
-            )}
+            ))}
             {item.applyUrl && (
               <a className="jb-btn jb-btn-outline jb-btn-sm" href={item.applyUrl} target="_blank" rel="noreferrer">
-                View posting
+                View post
               </a>
             )}
           </div>

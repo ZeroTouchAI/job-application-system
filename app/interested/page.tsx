@@ -40,7 +40,7 @@ const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTim
 export default function InterestedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
-  const { pageItems, pager } = usePaged(items, 3);
+  const { pageItems, pager } = usePaged(items, 4);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [answersFor, setAnswersFor] = useState<Item | null>(null);
