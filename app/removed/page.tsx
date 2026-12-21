@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { refreshFrame } from "../components/AppFrame";
+import ClearAllButton from "../components/ClearAllButton";
 import { JobLogo, LocationLine } from "../components/jobui";
 import { usePaged } from "../components/Pager";
 
@@ -19,7 +19,6 @@ interface Item {
 export default function RemovedPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
-  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { pageItems, pager } = usePaged(items, 8);
 
@@ -44,22 +43,6 @@ export default function RemovedPage() {
     load();
   }, [load]);
 
-  async function clearAll() {
-    if (!window.confirm(`Clear all ${items.length} removed jobs? This can't be undone.`)) return;
-    setClearing(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/queue?view=removed", { method: "DELETE" });
-      if (!res.ok) throw new Error(String(res.status));
-      await load();
-      refreshFrame();
-    } catch {
-      setError("Couldn't clear the list. Try again.");
-    } finally {
-      setClearing(false);
-    }
-  }
-
   return (
     <div>
       <div className="jb-page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
@@ -67,11 +50,7 @@ export default function RemovedPage() {
           <h1>Removed Jobs</h1>
           <p>Jobs you removed from Interested, Passed or Applied. Clear them out when you&apos;re done.</p>
         </div>
-        {items.length > 0 && (
-          <button className="jb-btn jb-btn-outline jb-btn-danger" disabled={clearing} onClick={clearAll}>
-            {clearing ? "Clearing…" : "Clear all"}
-          </button>
-        )}
+        <ClearAllButton view="removed" count={items.length} what={`${items.length} removed jobs`} onDone={load} />
       </div>
 
       {error && <div className="jb-error">{error}</div>}

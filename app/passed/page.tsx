@@ -1,4 +1,5 @@
 "use client";
+import ClearAllButton from "../components/ClearAllButton";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -69,9 +70,12 @@ export default function PassedPage() {
 
   return (
     <div>
-      <div className="jb-page-head">
-        <h1>Passed Jobs</h1>
-        <p>Jobs you passed on. Changed your mind? Move one back to Interested.</p>
+      <div className="jb-page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+        <div>
+          <h1>Passed Jobs</h1>
+          <p>Jobs you passed on. Changed your mind? Move one back to Interested.</p>
+        </div>
+        <ClearAllButton view="passed" count={items.length} what={`${items.length} passed jobs`} onDone={load} />
       </div>
 
       {error && <div className="jb-error">{error}</div>}

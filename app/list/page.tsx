@@ -1,4 +1,5 @@
 "use client";
+import ClearAllButton from "../components/ClearAllButton";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { refreshFrame } from "../components/AppFrame";
@@ -91,9 +92,17 @@ export default function ListPage() {
 
   return (
     <div>
-      <div className="jb-page-head">
-        <h1>Browse Jobs</h1>
-        <p>Search and explore jobs you haven&apos;t swiped on yet. The details match the swipe deck.</p>
+      <div className="jb-page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+        <div>
+          <h1>Browse Jobs</h1>
+          <p>Search and explore jobs you haven&apos;t swiped on yet. The details match the swipe deck.</p>
+        </div>
+        <ClearAllButton
+          view="found"
+          count={data?.total ?? 0}
+          what="jobs you haven't swiped on yet (every one in Browse, not just this search)"
+          onDone={() => load(1, searchText, locationText)}
+        />
       </div>
 
       <div className="jb-searchbar">

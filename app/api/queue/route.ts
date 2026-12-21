@@ -66,21 +66,34 @@ export async function GET(req: Request) {
   return NextResponse.json({ items });
 }
 
+// What "Clear all" empties in each section. Applied's filter tabs clear only their own jobs.
+const CLEARABLE: Record<string, string[]> = {
+  ...VIEWS,
+  found: ["suggested"],
+  "applied:applied": ["applied"],
+  "applied:interview": ["interview", "offer"],
+  "applied:offer": ["offer"],
+};
+
 /**
- * Clears the Removed tab. The jobs are marked "cleared" (hidden everywhere)
- * rather than deleted, so the job search never brings them back.
+ * Clear all for one section. The jobs are marked "cleared" (hidden
+ * everywhere) rather than deleted, so the job search never brings them back.
  */
 export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (new URL(req.url).searchParams.get("view") !== "removed") {
-    return NextResponse.json({ error: "Only the Removed tab can be cleared" }, { status: 400 });
+  const params = new URL(req.url).searchParams;
+  const view = params.get("view") || "";
+  const status = params.get("status");
+  const statuses = CLEARABLE[status ? `${view}:${status}` : view];
+  if (!statuses) {
+    return NextResponse.json({ error: "Unknown section" }, { status: 400 });
   }
   const userId = (session.user as { id: string }).id;
   const { count } = await db.application.updateMany({
-    where: { userId, status: { in: VIEWS.removed } },
+    where: { userId, status: { in: statuses } },
     data: { status: "cleared" },
   });
   return NextResponse.json({ cleared: count });

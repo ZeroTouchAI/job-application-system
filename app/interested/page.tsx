@@ -1,4 +1,5 @@
 "use client";
+import ClearAllButton from "../components/ClearAllButton";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -108,13 +109,16 @@ export default function InterestedPage() {
 
   return (
     <div>
-      <div className="jb-page-head">
+      <div className="jb-page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+        <div>
         <h1>Interested Jobs</h1>
         <p>
           These are the jobs you&apos;re interested in. Generate your documents, finish the
           application on the employer&apos;s page, then mark it applied and it moves to Applied. Joby never
           submits for you.
         </p>
+        </div>
+        <ClearAllButton view="interested" count={items.length} what={`${items.length} interested jobs`} onDone={load} />
       </div>
 
       {(error || materials.error) && <div className="jb-error">{error || materials.error}</div>}

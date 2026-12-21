@@ -1,4 +1,5 @@
 "use client";
+import ClearAllButton from "../components/ClearAllButton";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -151,9 +152,18 @@ function AppliedPageInner() {
 
   return (
     <div>
-      <div className="jb-page-head">
-        <h1>Applied Jobs</h1>
-        <p>Jobs you&apos;ve applied for. Track where each one stands: applied, interview, or offer.</p>
+      <div className="jb-page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+        <div>
+          <h1>Applied Jobs</h1>
+          <p>Jobs you&apos;ve applied for. Track where each one stands: applied, interview, or offer.</p>
+        </div>
+        <ClearAllButton
+          view="applied"
+          status={only}
+          count={shown.length}
+          what={`${shown.length} ${only === "interview" ? "interview" : only === "offer" ? "offer" : only === "applied" ? "waiting" : "applied"} jobs`}
+          onDone={load}
+        />
       </div>
 
       <div className="jb-seg" style={{ marginBottom: 14 }}>
