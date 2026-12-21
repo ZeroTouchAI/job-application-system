@@ -5,10 +5,17 @@ import { useState } from "react";
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+const PRESETS: [string, number][] = [
+  ["Last 7 days", 7],
+  ["Last 30 days", 30],
+  ["This month", 0],
+  ["All time", -1],
+];
+
 /** Pick a date range, then download every job Joby found in it as a CSV for Excel. */
 export default function DownloadModal({ onClose }: { onClose: () => void }) {
   const today = new Date();
-  const monthAgo = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+  const monthAgo = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
   const [from, setFrom] = useState(ymd(monthAgo));
   const [to, setTo] = useState(ymd(today));
   const [error, setError] = useState("");
@@ -44,30 +51,42 @@ export default function DownloadModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card jb-prep" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
+      <div className="modal-card jb-prep" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
         <div className="modal-header">
           <h2>Download job list</h2>
           <button className="modal-close-btn" onClick={onClose} aria-label="Close">
             &times;
           </button>
         </div>
-        <p style={{ marginTop: 0 }}>
-          Every job Joby found for you between these dates, with its status and the date you applied. It opens in
-          Excel or Google Sheets, ready for EI reports or recruiters.
+        <p className="jb-dl-lead">
+          Every job Joby found for you in these dates: date found, title, company, location, work mode, date posted
+          and link. Opens in Excel or Google Sheets, ready for EI reports and recruiters.
         </p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "12px 0" }}>
-          <label style={{ display: "grid", gap: 4, flex: 1 }}>
-            From
+        <div className="jb-dl-chips">
+          {PRESETS.map(([label, days]) => {
+            const f = days === 0 ? ymd(new Date(today.getFullYear(), today.getMonth(), 1)) : days < 0 ? "2020-01-01" : ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() - days + 1));
+            const on = from === f && to === ymd(today);
+            return (
+              <button key={label} className={`jb-dl-chip${on ? " on" : ""}`} onClick={() => { setFrom(f); setTo(ymd(today)); setError(""); }}>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="jb-dl-range">
+          <label className="jb-dl-field">
+            <span>From</span>
             <input type="date" value={from} max={to} onChange={(e) => { setFrom(e.target.value); setError(""); }} />
           </label>
-          <label style={{ display: "grid", gap: 4, flex: 1 }}>
-            To
-            <input type="date" value={to} min={from} onChange={(e) => { setTo(e.target.value); setError(""); }} />
+          <span className="jb-dl-arrow" aria-hidden="true">→</span>
+          <label className="jb-dl-field">
+            <span>To</span>
+            <input type="date" value={to} min={from} max={ymd(today)} onChange={(e) => { setTo(e.target.value); setError(""); }} />
           </label>
         </div>
-        {error && <p style={{ color: "#c0392b", margin: "0 0 8px" }}>{error}</p>}
-        <button className="jb-btn jb-btn-primary" onClick={download} disabled={busy}>
-          {busy ? "Preparing…" : "Download"}
+        {error && <p className="jb-dl-error">{error}</p>}
+        <button className="jb-btn jb-btn-primary jb-dl-go" onClick={download} disabled={busy}>
+          {busy ? "Preparing…" : "Download job list"}
         </button>
       </div>
     </div>

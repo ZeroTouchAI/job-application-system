@@ -8,6 +8,8 @@ import { InFrameContext } from "./frameContext";
 import MoreFromMakers from "./MoreFromMakers";
 import GuideModal from "./GuideModal";
 import DownloadModal from "./DownloadModal";
+import FoundModal from "./FoundModal";
+import ApifyCredits from "./ApifyCredits";
 import NotificationBell from "./NotificationBell";
 import { Dots, useMaterials } from "./materials";
 import { formatAreas } from "../../lib/areas";
@@ -189,7 +191,7 @@ function nextRun(now: number) {
 function SearchTimer({ onDone }: { onDone: () => void }) {
   const [now, setNow] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; count: number } | null>(null);
   useEffect(() => {
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -208,13 +210,13 @@ function SearchTimer({ onDone }: { onDone: () => void }) {
     try {
       const res = await fetch("/api/jobs/sync", { method: "POST" });
       const d = await res.json().catch(() => ({}));
-      setMsg(d.message || d.error || (res.ok ? "Search done." : "The search failed. Try again later."));
+      setMsg({ text: d.message || d.error || (res.ok ? "Search done." : "The search failed. Try again later."), count: res.ok ? Number(d.newCount) || 0 : 0 });
       if (res.ok) {
         onDone();
         window.dispatchEvent(new Event("joby-refresh"));
       }
     } catch {
-      setMsg("The search failed. Try again later.");
+      setMsg({ text: "The search failed. Try again later.", count: 0 });
     } finally {
       setRunning(false);
     }
@@ -241,14 +243,7 @@ function SearchTimer({ onDone }: { onDone: () => void }) {
           "Run search now"
         )}
       </button>
-      {msg && (
-        <div className="jb-timer-msg" role="status">
-          {msg}
-          <button onClick={() => setMsg(null)} aria-label="Dismiss">
-            &times;
-          </button>
-        </div>
-      )}
+      {msg && <FoundModal count={msg.count} message={msg.text} onClose={() => setMsg(null)} />}
     </div>
   );
 }
@@ -487,6 +482,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
 
           {/* ---------- Right rail ---------- */}
           <aside className="jb-right">
+            <ApifyCredits />
             <div className="jb-card">
               <div className="jb-card-title">
                 <span className="jb-ico-box">

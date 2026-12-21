@@ -2,18 +2,6 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
-import { sourceLabel } from "../../../../lib/deck";
-
-const STATUS: Record<string, string> = {
-  suggested: "Found",
-  queued: "Interested",
-  drafted: "Interested",
-  rejected: "Passed",
-  applied: "Applied",
-  interview: "Interview",
-  offer: "Offer",
-  no_reply: "Applied - no reply",
-};
 
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 const cell = (v: unknown) => {
@@ -45,7 +33,7 @@ export async function GET(req: Request) {
   });
 
   const rows = [
-    ["Date found", "Job title", "Company", "Location", "Work mode", "Date posted", "Status", "Date applied", "Job board", "Link"],
+    ["Date found", "Job title", "Company", "Location", "Work mode", "Date posted", "Link"],
     ...apps.map((a) => [
       day(a.createdAt),
       a.jobPosting.title,
@@ -53,9 +41,6 @@ export async function GET(req: Request) {
       a.jobPosting.location,
       a.jobPosting.workMode || (a.jobPosting.remote ? "remote" : ""),
       day(a.jobPosting.postedAt),
-      STATUS[a.status] || a.status,
-      day(a.appliedAt),
-      sourceLabel(a.jobPosting.source),
       a.jobPosting.applyUrl,
     ]),
   ];

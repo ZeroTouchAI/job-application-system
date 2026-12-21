@@ -7,6 +7,13 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.13.0] - 2026-12-21
+### Added
+- Apify credits block at the top of the right rail: credit left this month, a bar, and the reset date, read live from the user's own Apify account. Shows "Not available yet" until a key is added.
+- Run search now opens a celebration popup (confetti, count, Show me) when new jobs are found, and a simple card otherwise, instead of the small black note.
+### Changed
+- Download job list: columns are now date found, title, company, location, work mode, date posted and link. Quick ranges (Last 7 days, Last 30 days, This month, All time) and restyled date fields.
+
 ## [0.12.0] - 2026-12-21
 ### Added
 - "Download job list" in the sidebar, above How it works: pick a date range and download every job Joby found in it (date found, title, company, location, posted, status, date applied, job board, link) as a CSV that opens in Excel. For EI reports and recruiters.
