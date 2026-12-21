@@ -427,9 +427,11 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
                 <span className="jb-search-areas">
                   <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere"} &middot; {c.country === "US" ? "USA" : "Canada"}
                 </span>
-                {c.remoteOnly && <span className="jb-search-remote">+ Remote</span>}
-                <span className="jb-search-edit">
-                  <PencilI width={11} height={11} /> Edit
+                <span className="jb-search-foot">
+                  {c.remoteOnly && <span className="jb-search-remote">+ Remote</span>}
+                  <span className="jb-search-edit">
+                    <PencilI width={11} height={11} /> Edit
+                  </span>
                 </span>
               </Link>
               <button
