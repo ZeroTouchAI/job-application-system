@@ -8,7 +8,7 @@ import { fetchAdzunaJobs } from "./sources/adzuna";
 import { fetchApifyJobs } from "./sources/apify";
 import { fetchAshbyJobs } from "./sources/ashby";
 import { SEED_BOARDS } from "./sources/seedBoards";
-import { canadaOnly, isCanadian } from "./sources/canada";
+import { isInCountry } from "./sources/canada";
 import { salaryFor } from "./salary";
 import type { PostingExtras } from "./salary";
 import { extractListedApplyEmail } from "./sources/extractListedEmail";
@@ -59,8 +59,9 @@ async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
     SEED_BOARDS.ashby.forEach((b) => ashbyBoards.add(b));
   }
 
-  // Canada only for now (US sources paused). Set CANADA_ONLY=false to lift.
-  const onlyCanada = canadaOnly();
+  // Each search names its country (Canada or United States); keep postings in any of them.
+  const countries = new Set<string>(allCriteria.map((c: { country: string }) => c.country || "CA"));
+  if (countries.size === 0) countries.add("CA");
 
   for (const c of allCriteria) {
     c.greenhouseBoards.forEach((b: string) => greenhouseBoards.add(b));
@@ -73,13 +74,16 @@ async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
   // so each tracked role gets its own targeted results rather than
   // everything being blended into one generic query.
   const searches = allCriteria.length
-    ? allCriteria.map((c: { niche: string; location: string | null }) => ({
+    ? allCriteria.map((c: { niche: string; location: string | null; country: string }) => ({
         keyword: c.niche,
         location: c.location || undefined,
+        country: c.country || "CA",
       }))
-    : [{ keyword: undefined, location: undefined }];
+    : [{ keyword: undefined, location: undefined, country: "CA" }];
+  const usSearches = searches.filter((s) => s.country === "US");
 
-  for (const search of onlyCanada ? [] : searches) {
+  // Arbeitnow is mostly European: off, as before.
+  for (const search of [] as typeof searches) {
     try {
       const jobs = await fetchArbeitnowJobs(search);
       results.push(...jobs);
@@ -90,7 +94,7 @@ async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
 
   // USAJobs: same one-call-per-saved-search pattern as Arbeitnow. No-ops
   // (returns []) if USAJOBS_API_KEY/USAJOBS_USER_AGENT aren't set.
-  for (const search of onlyCanada ? [] : searches) {
+  for (const search of usSearches) {
     try {
       const jobs = await fetchUsaJobs(search);
       results.push(...jobs);
@@ -156,7 +160,7 @@ async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
     }
   }
 
-  return onlyCanada ? results.filter((r) => isCanadian(r.location, r.remote)) : results;
+  return results.filter((r) => [...countries].some((c) => isInCountry(r.location, r.remote, c)));
 }
 
 function rawPostingToAnalysis(raw: RawPosting): JobPostingAnalysis {

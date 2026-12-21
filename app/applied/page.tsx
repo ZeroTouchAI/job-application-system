@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { refreshFrame } from "../components/AppFrame";
 import { JobLogo, LocationLine } from "../components/jobui";
@@ -53,7 +54,7 @@ function shortDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
 }
 
-export default function AppliedPage() {
+function AppliedPageInner() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +97,12 @@ export default function AppliedPage() {
       setPrepError((e as Error).message);
     }
   }
+
+  // ?status=interview (from the stats bar) shows only that stage.
+  const params = useSearchParams();
+  const [only, setOnly] = useState<string | null>(null);
+  useEffect(() => setOnly(params.get("status")), [params]);
+  const shown = only ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer")) : items;
 
   const load = useCallback(async () => {
     setError(null);
@@ -144,6 +151,26 @@ export default function AppliedPage() {
         <p>Jobs you&apos;ve applied for. Track where each one stands: applied, interview, or offer.</p>
       </div>
 
+      <div className="jb-seg" style={{ marginBottom: 14 }}>
+        {[
+          [null, "All"],
+          ["applied", "Waiting to hear"],
+          ["interview", "Interviews"],
+          ["offer", "Offers"],
+        ].map(([v, label]) => (
+          <button
+            key={label}
+            className={only === v ? "on" : ""}
+            onClick={() => {
+              setOnly(v);
+              window.history.replaceState(null, "", v ? `/applied?status=${v}` : "/applied");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {error && <div className="jb-error">{error}</div>}
       {loading && <div className="jb-empty-row">Loading…</div>}
 
@@ -157,7 +184,8 @@ export default function AppliedPage() {
         </div>
       )}
 
-      {items.map((item) => (
+      {!loading && items.length > 0 && shown.length === 0 && <div className="jb-empty-row">Nothing here yet.</div>}
+      {shown.map((item) => (
         <article className="jb-job jb-job-applied" key={item.id}>
           <div className="jb-job-top">
             <JobLogo company={item.company} logoUrl={item.logoUrl} size={50} />
@@ -263,5 +291,13 @@ export default function AppliedPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AppliedPage() {
+  return (
+    <Suspense>
+      <AppliedPageInner />
+    </Suspense>
   );
 }

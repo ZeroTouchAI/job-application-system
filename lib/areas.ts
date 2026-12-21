@@ -1,3 +1,4 @@
+import { isInCountry } from "./sources/canada";
 /**
  * Search areas. A saved search's `location` is a comma-separated list of
  * areas, e.g. "Scarborough, Toronto, Ontario". Cities are the areas that
@@ -22,6 +23,21 @@ const PROVINCES: { code: string; names: string[] }[] = [
   { code: "NT", names: ["northwest territories"] },
   { code: "YT", names: ["yukon"] },
   { code: "NU", names: ["nunavut"] },
+  // US states, so "Texas" or "TX" covers the whole state.
+  ...(
+    [
+      ["AL", "alabama"], ["AK", "alaska"], ["AZ", "arizona"], ["AR", "arkansas"], ["CA", "california"],
+      ["CO", "colorado"], ["CT", "connecticut"], ["DE", "delaware"], ["FL", "florida"], ["GA", "georgia"],
+      ["HI", "hawaii"], ["ID", "idaho"], ["IL", "illinois"], ["IN", "indiana"], ["IA", "iowa"], ["KS", "kansas"],
+      ["KY", "kentucky"], ["LA", "louisiana"], ["ME", "maine"], ["MD", "maryland"], ["MA", "massachusetts"],
+      ["MI", "michigan"], ["MN", "minnesota"], ["MS", "mississippi"], ["MO", "missouri"], ["MT", "montana"],
+      ["NE", "nebraska"], ["NV", "nevada"], ["NH", "new hampshire"], ["NJ", "new jersey"], ["NM", "new mexico"],
+      ["NY", "new york state"], ["NC", "north carolina"], ["ND", "north dakota"], ["OH", "ohio"], ["OK", "oklahoma"],
+      ["OR", "oregon"], ["PA", "pennsylvania"], ["RI", "rhode island"], ["SC", "south carolina"],
+      ["SD", "south dakota"], ["TN", "tennessee"], ["TX", "texas"], ["UT", "utah"], ["VT", "vermont"],
+      ["VA", "virginia"], ["WA", "washington state"], ["WV", "west virginia"], ["WI", "wisconsin"], ["WY", "wyoming"],
+    ] as [string, string][]
+  ).map(([code, name]) => ({ code, names: [name] })),
 ];
 
 function norm(s: string): string {
@@ -56,7 +72,7 @@ export function parseAreas(location: string | null | undefined): ParsedAreas {
     const seg = raw.trim();
     if (!seg) continue;
     const n = norm(seg);
-    if (n === "canada" || n === "ca") continue;
+    if (["canada", "united states", "usa", "us"].includes(n)) continue;
     const prov = provinceOf(seg);
     if (prov) {
       if (!provinces.includes(prov.code)) provinces.push(prov.code);
@@ -107,6 +123,7 @@ export function matchesArea(postingLocation: string | null, wanted: string | nul
 export interface SearchLike {
   location: string | null;
   remoteOnly: boolean; // stored name; meaning: "include remote roles"
+  country?: string; // "CA" or "US"
 }
 
 /** The one rule every source and every page follows. */
@@ -115,9 +132,12 @@ export function postingAllowed(
   searches: SearchLike[]
 ): boolean {
   if (searches.length === 0) return true; // no saved searches yet: nothing to filter by
-  if (searches.some((s) => !s.location || !s.location.trim())) return true; // an "anywhere" search
-  if (posting.remote && searches.some((s) => s.remoteOnly)) return true;
-  return searches.some((s) => matchesArea(posting.location, s.location));
+  return searches.some((s) => {
+    if (!isInCountry(posting.location, posting.remote, s.country || "CA")) return false;
+    if (!s.location || !s.location.trim()) return true; // anywhere in that country
+    if (posting.remote && s.remoteOnly) return true;
+    return matchesArea(posting.location, s.location);
+  });
 }
 
 /** "Scarborough, Toronto, Ontario" for display, or "" when no areas are set. */

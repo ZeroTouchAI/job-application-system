@@ -2,7 +2,7 @@ import type { RawPosting } from "./arbeitnow";
 import { decryptKey } from "../userKeys";
 import { db } from "../db";
 import { planBoardsRun } from "./budget";
-import { isCanadian } from "./canada";
+import { isInCountry } from "./canada";
 import { normalizePeriod, normalizeWorkMode } from "../salary";
 import type { PostingExtras } from "../salary";
 
@@ -187,15 +187,17 @@ async function fetchApifyJobsFor(userId: string, token: string): Promise<(RawPos
   // Distinct saved searches that have a keyword.
   const criteria = await db.searchCriteria.findMany({ where: { userId } });
   const seen = new Set<string>();
-  const searches: { keyword: string; location: string }[] = [];
-  for (const c of criteria as { niche: string; location: string | null }[]) {
+  const searches: { keyword: string; location: string; code: string; countryName: string }[] = [];
+  for (const c of criteria as { niche: string; location: string | null; country: string }[]) {
     const keyword = c.niche?.trim();
     if (!keyword) continue;
-    const location = c.location?.trim() || country;
-    const key = `${keyword.toLowerCase()}|${location.toLowerCase()}`;
+    const code = c.country === "US" ? "US" : "CA";
+    const countryName = code === "US" ? "United States" : country;
+    const location = c.location?.trim() || countryName;
+    const key = `${keyword.toLowerCase()}|${location.toLowerCase()}|${code}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    searches.push({ keyword, location });
+    searches.push({ keyword, location, code, countryName });
   }
   if (searches.length === 0) return [];
 
@@ -217,13 +219,13 @@ async function fetchApifyJobsFor(userId: string, token: string): Promise<(RawPos
         token,
         actorId,
         {
-          country,
+          country: search.countryName,
           keyword: search.keyword,
           location: search.location,
           platforms,
           posted_since: postedSince,
-          // Ask for CAD so pay is comparable across boards.
-          currency: "CAD",
+          // Local currency so pay reads naturally.
+          currency: search.code === "US" ? "USD" : "CAD",
           // max_results is per platform for this actor.
           max_results: Math.max(1, Math.floor(plan.maxItemsPerSearch / platforms.length)),
         },
@@ -232,7 +234,7 @@ async function fetchApifyJobsFor(userId: string, token: string): Promise<(RawPos
       );
       for (const item of items) {
         const posting = toPosting(item);
-        if (posting && isCanadian(posting.location, posting.remote)) out.push(posting);
+        if (posting && isInCountry(posting.location, posting.remote, search.code)) out.push(posting);
       }
     } catch (err) {
       console.error(`Apify search "${search.keyword}" failed:`, err);

@@ -69,37 +69,6 @@ export default function ResumePage() {
       {error && <div className="jb-error">{error}</div>}
       {notice && <div className="jb-notice">{notice}</div>}
 
-      <div className="jb-panel">
-        <h2 className="jb-panel-title">
-          <span className="jb-ico-box">
-            <FileI width={18} height={18} />
-          </span>
-          {hasResume ? "Upload a new resume" : "Upload your resume"}
-        </h2>
-        <p className="jb-panel-sub">
-          PDF, Word (.docx) or text file, up to 5 MB. {hasResume ? "A new upload replaces your current resume." : ""}
-        </p>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-          hidden
-          onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
-        />
-        <button className="jb-btn jb-btn-primary" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? (
-            <>
-              Reading your resume
-              <Dots />
-            </>
-          ) : hasResume ? (
-            "Upload new resume"
-          ) : (
-            "Upload resume"
-          )}
-        </button>
-      </div>
-
       {loading ? (
         <div className="jb-empty-row">Loading…</div>
       ) : hasResume && current ? (
@@ -155,8 +124,39 @@ export default function ResumePage() {
           )}
         </div>
       ) : (
-        <div className="jb-empty-row">No resume yet. Upload one above to get started.</div>
+        <div className="jb-empty-row">No resume yet. Upload one below to get started.</div>
       )}
+
+      <div className="jb-panel" style={{ marginTop: 18 }}>
+        <h2 className="jb-panel-title">
+          <span className="jb-ico-box">
+            <FileI width={18} height={18} />
+          </span>
+          {hasResume ? "Upload a new resume" : "Upload your resume"}
+        </h2>
+        <p className="jb-panel-sub">
+          PDF, Word (.docx) or text file, up to 5 MB. {hasResume ? "A new upload replaces your current resume." : ""}
+        </p>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+          hidden
+          onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+        />
+        <button className="jb-btn jb-btn-primary" disabled={uploading} onClick={() => fileRef.current?.click()}>
+          {uploading ? (
+            <>
+              Reading your resume
+              <Dots />
+            </>
+          ) : hasResume ? (
+            "Upload new resume"
+          ) : (
+            "Upload resume"
+          )}
+        </button>
+      </div>
 
       <div className="jb-trust">
         <span>Never invented. Only what you wrote</span>

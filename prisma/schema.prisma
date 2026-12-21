@@ -41,6 +41,8 @@ model SearchCriteria {
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   niche            String
+  /// "CA" (Canada) or "US" (United States). Every source and filter follows it.
+  country          String   @default("CA")
   location         String?
   remoteOnly       Boolean  @default(false)
   keywords         String[] @default([])

@@ -10,6 +10,7 @@ interface SearchCriteria {
   niche: string;
   location: string | null;
   remoteOnly: boolean; // stored name; meaning: include remote roles
+  country: string; // "CA" | "US"
   keywords: string[];
   greenhouseBoards: string[];
   leverBoards: string[];
@@ -34,6 +35,8 @@ export default function JobSearchSettingsPage() {
   const [areas, setAreas] = useState<string[]>([]);
   const [areaInput, setAreaInput] = useState("");
   const [includeRemote, setIncludeRemote] = useState(false);
+  const [country, setCountry] = useState<"CA" | "US">("CA");
+  const countryName = country === "US" ? "the United States" : "Canada";
   const [keywords, setKeywords] = useState("");
   const [greenhouse, setGreenhouse] = useState("");
   const [lever, setLever] = useState("");
@@ -75,6 +78,7 @@ export default function JobSearchSettingsPage() {
     setAreas([]);
     setAreaInput("");
     setIncludeRemote(false);
+    setCountry("CA");
     setKeywords("");
     setGreenhouse("");
     setLever("");
@@ -101,6 +105,7 @@ export default function JobSearchSettingsPage() {
     setAreas((c.location || "").split(",").map((x) => x.trim()).filter(Boolean));
     setAreaInput("");
     setIncludeRemote(c.remoteOnly);
+    setCountry(c.country === "US" ? "US" : "CA");
     setKeywords(c.keywords.join(", "));
     setGreenhouse(c.greenhouseBoards.join(", "));
     setLever(c.leverBoards.join(", "));
@@ -141,6 +146,7 @@ export default function JobSearchSettingsPage() {
             niche,
             location: finalAreas.join(", "),
             remoteOnly: includeRemote,
+            country,
             keywords: splitList(keywords),
             greenhouseBoards: splitList(greenhouse),
             leverBoards: splitList(lever),
@@ -217,6 +223,17 @@ export default function JobSearchSettingsPage() {
           </div>
 
           <div className="jb-field full">
+            <label>Country</label>
+            <div className="jb-seg" role="radiogroup" aria-label="Country">
+              {(["CA", "US"] as const).map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={country === c} className={country === c ? "on" : ""} onClick={() => setCountry(c)}>
+                  {c === "CA" ? "\ud83c\udde8\ud83c\udde6 Canada" : "\ud83c\uddfa\ud83c\uddf8 United States"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="jb-field full">
             <label htmlFor="areas">Areas</label>
             <div className="jb-chipinput">
               {areas.map((a) => (
@@ -245,8 +262,11 @@ export default function JobSearchSettingsPage() {
               />
             </div>
             <div className="jb-hint">
-              Type a city and press Enter. Add as many as you like. A province on its own (e.g. Ontario) covers the
-              whole province.
+              Type a city and press Enter. Add as many as you like.{" "}
+              {country === "US"
+                ? "A state on its own (e.g. Texas) covers the whole state."
+                : "A province on its own (e.g. Ontario) covers the whole province."}{" "}
+              Leave empty for anywhere in {countryName}.
             </div>
           </div>
 
@@ -254,7 +274,7 @@ export default function JobSearchSettingsPage() {
             <label className="jb-switch">
               <input type="checkbox" checked={includeRemote} onChange={(e) => setIncludeRemote(e.target.checked)} />
               <i />
-              Include remote jobs (open to Canada)
+              Include remote jobs (open to {countryName})
             </label>
           </div>
         </div>
@@ -309,7 +329,8 @@ export default function JobSearchSettingsPage() {
               <div className="jb-saved-main">
                 <div className="jb-saved-title">{c.niche}</div>
                 <div className="jb-saved-areas">
-                  {chips.length === 0 && <span className="jb-muted">Anywhere in Canada</span>}
+                  <span className="jb-badge">{c.country === "US" ? "United States" : "Canada"}</span>
+                  {chips.length === 0 && <span className="jb-muted">Anywhere</span>}
                   {(c.location || "")
                     .split(",")
                     .map((x) => x.trim())

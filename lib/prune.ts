@@ -1,6 +1,5 @@
 import { db } from "./db";
 import { postingAllowed } from "./areas";
-import { canadaOnly, isCanadian } from "./sources/canada";
 
 export interface PruneResult {
   suggested: number;
@@ -29,13 +28,11 @@ export async function pruneUser(
     select: { id: true, status: true, jobPosting: { select: { location: true, remote: true } } },
   });
 
-  const onlyCanada = canadaOnly();
   const doomed: { id: string; status: string }[] = [];
   for (const a of apps as { id: string; status: string; jobPosting: { location: string | null; remote: boolean } }[]) {
     const p = a.jobPosting;
     const inArea = postingAllowed(p, searches);
-    const inCanada = !onlyCanada || isCanadian(p.location, p.remote);
-    if (!inArea || !inCanada) doomed.push({ id: a.id, status: a.status });
+    if (!inArea) doomed.push({ id: a.id, status: a.status });
   }
 
   for (const d of doomed) {

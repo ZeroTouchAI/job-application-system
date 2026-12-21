@@ -142,7 +142,7 @@ export default function AccountPage() {
                 <i />
                 Email me a morning summary: new matches, jobs waiting to apply, follow-ups due
               </label>
-              <div className="jb-hint">Sent to your login email ({session?.user?.email || "your account"}) after the nightly search.</div>
+              <div className="jb-hint">Sent to the email address above after the nightly search.</div>
             </div>
 
             <div className="jb-actions">

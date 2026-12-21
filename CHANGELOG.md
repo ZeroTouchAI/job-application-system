@@ -7,6 +7,18 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.11.0] - 2026-12-20
+### Added
+- Canada or United States on every job search. Apify, Adzuna, USAJobs (US searches only), the area matching (US states work like provinces) and the clean-up all follow each search's country. Remote means "remote, open to that country". Existing searches stay Canada.
+- Reminders bell beside the Dark button (`GET /api/notifications`): new jobs from the last search, jobs saved 3+ days ago and not applied for, no reply after 7 days, how an interview went, and unfinished setup. It rings and shows a count until you open it.
+- Applied filters: All, Waiting to hear, Interviews, Offers (`/applied?status=interview`).
+- A fuller How it works guide covering setup, every day, applying and after applying, with the key links.
+### Changed
+- The stats bar numbers are links (Interview opens Applied filtered to interviews).
+- New Saved Answers questions appear at the top of the list.
+- Add/Edit Resume shows your current resume first, with the upload button below it.
+- The morning summary goes to the email on your Profile, not your login email.
+
 ## [0.10.0] - 2026-12-20
 ### Added
 - Upload your resume as a PDF, Word (.docx) or text file (`unpdf`, `mammoth`). Add/Edit Resume now shows your current resume and an upload button; pasting and "Skip for now" are gone.

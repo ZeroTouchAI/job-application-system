@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { InFrameContext } from "./frameContext";
 import MoreFromMakers from "./MoreFromMakers";
 import GuideModal from "./GuideModal";
+import NotificationBell from "./NotificationBell";
 import { Dots, useMaterials } from "./materials";
 import { formatAreas } from "../../lib/areas";
 import { careerSummary, roleSpan } from "../../lib/resumeStats";
@@ -45,6 +46,7 @@ interface SearchCriteria {
   niche: string;
   location: string | null;
   remoteOnly: boolean;
+  country?: string;
 }
 
 interface Stats {
@@ -112,11 +114,11 @@ function CountUp({ value }: { value: number | undefined }) {
 function PipelineStrip({ stats }: { stats: Stats | null }) {
   const found = stats?.found ?? 0;
   const steps = [
-    { label: "Found", n: stats?.found },
-    { label: "Interested", n: stats?.interested },
-    { label: "Passed", n: stats?.passed },
-    { label: "Applied", n: stats?.applied },
-    { label: "Interview", n: stats?.interview },
+    { label: "Found", n: stats?.found, href: "/list" },
+    { label: "Interested", n: stats?.interested, href: "/interested" },
+    { label: "Passed", n: stats?.passed, href: "/passed" },
+    { label: "Applied", n: stats?.applied, href: "/applied" },
+    { label: "Interview", n: stats?.interview, href: "/applied?status=interview" },
   ];
   const daily = stats?.daily || [];
   const peak = Math.max(1, ...daily.map((d) => d.found));
@@ -126,13 +128,13 @@ function PipelineStrip({ stats }: { stats: Stats | null }) {
     <div className="jb-pipe-wrap" aria-label="Your pipeline">
       <div className="jb-pipe">
         {steps.map((st) => (
-          <div className="jb-pipe-step" key={st.label}>
+          <Link href={st.href} className="jb-pipe-step" key={st.label} title={`Open ${st.label}`}>
             <b>
               <CountUp value={st.n} />
             </b>
             <span>{st.label}</span>
             <i style={{ "--w": `${found > 0 && st.n ? Math.max(6, Math.round((st.n / found) * 100)) : 0}%` } as React.CSSProperties} />
-          </div>
+          </Link>
         ))}
       </div>
       {daily.length > 0 && (
@@ -418,7 +420,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
                 </span>
               </span>
               <span className="jb-search-areas">
-                <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere in Canada"}
+                <PinI width={13} height={13} /> {formatAreas(c.location) || "Anywhere"} &middot; {c.country === "US" ? "USA" : "Canada"}
               </span>
               {c.remoteOnly && <span className="jb-search-remote">+ Remote</span>}
             </Link>
@@ -459,6 +461,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
               {theme === "dark" ? <SunI width={18} height={18} /> : <MoonI width={18} height={18} />}
               <span>{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
+            <NotificationBell />
           </div>
         </header>
 

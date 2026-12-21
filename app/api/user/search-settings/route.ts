@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
         niche: body.niche.trim(),
         location: normalizeLocation(body.location),
         remoteOnly: !!body.remoteOnly,
+        country: body.country === "US" ? "US" : "CA",
         keywords: Array.isArray(body.keywords) ? body.keywords : [],
         greenhouseBoards: Array.isArray(body.greenhouseBoards) ? body.greenhouseBoards : [],
         leverBoards: Array.isArray(body.leverBoards) ? body.leverBoards : [],

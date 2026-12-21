@@ -54,7 +54,7 @@ export default function AnswersPage() {
       return;
     }
     setError(null);
-    setCustom((prev) => [...prev, { key, label }]);
+    setCustom((prev) => [{ key, label }, ...prev]);
     setNewLabel("");
   }
 
@@ -68,8 +68,8 @@ export default function AnswersPage() {
     setNotice(null);
     setError(null);
     const items: Row[] = [
-      ...STANDARD_ANSWERS.map((a) => ({ key: a.key, label: a.label, value: values[a.key] || "" })),
       ...custom.map((c) => ({ key: c.key, label: c.label, value: values[c.key] || "" })),
+      ...STANDARD_ANSWERS.map((a) => ({ key: a.key, label: a.label, value: values[a.key] || "" })),
     ];
     try {
       const res = await fetch("/api/answers", {
@@ -167,8 +167,8 @@ export default function AnswersPage() {
             </div>
 
             <div className="an-list">
-              {STANDARD_ANSWERS.map((a) => field(a.key, a.label, a.placeholder))}
               {custom.map((c) => field(c.key, c.label, undefined, true))}
+              {STANDARD_ANSWERS.map((a) => field(a.key, a.label, a.placeholder))}
             </div>
 
             <div className="jb-actions">

@@ -4,7 +4,8 @@ import { db } from "./db";
  * Morning email after the nightly search: new matches, saved jobs waiting
  * to be applied for, and applications due a follow-up. Sent through Resend
  * (free: 3,000 emails a month) from Joby's own account. Off until
- * RESEND_API_KEY and EMAIL_FROM are set. Only goes to users who ticked
+ * RESEND_API_KEY and EMAIL_FROM are set. Goes to the email on the user's Profile (their contact email), else their
+ * login email. Only goes to users who ticked
  * "Email me a morning summary" on their Profile page.
  */
 export async function sendMorningDigests(): Promise<number> {
@@ -15,7 +16,7 @@ export async function sendMorningDigests(): Promise<number> {
 
   const users = await db.user.findMany({
     where: { emailDigest: true },
-    select: { id: true, email: true, lastSyncNewCount: true, profile: { select: { fullName: true } } },
+    select: { id: true, email: true, lastSyncNewCount: true, profile: { select: { fullName: true, email: true } } },
   });
   const day = 86_400_000;
   let sent = 0;
@@ -43,7 +44,7 @@ export async function sendMorningDigests(): Promise<number> {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: u.email, subject: lines[0], html }),
+        body: JSON.stringify({ from, to: u.profile?.email || u.email, subject: lines[0], html }),
       });
       if (res.ok) sent++;
       else console.error("Digest email failed:", res.status, await res.text());

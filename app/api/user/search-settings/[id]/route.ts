@@ -56,6 +56,7 @@ export async function PUT(
         niche: body.niche.trim(),
         location: normalizeLocation(body.location),
         remoteOnly: !!body.remoteOnly,
+        country: body.country === "US" ? "US" : "CA",
         keywords: list(body.keywords),
         greenhouseBoards: list(body.greenhouseBoards),
         leverBoards: list(body.leverBoards),

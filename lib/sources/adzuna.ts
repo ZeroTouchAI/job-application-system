@@ -28,12 +28,13 @@ interface AdzunaResponse {
 export async function fetchAdzunaJobs(params: {
   keyword?: string;
   location?: string;
+  country?: string;
 }): Promise<RawPosting[]> {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
   if (!appId || !appKey) return [];
 
-  const country = (process.env.ADZUNA_COUNTRY || "ca").toLowerCase();
+  const country = (params.country || process.env.ADZUNA_COUNTRY || "ca").toLowerCase();
   const url = new URL(
     `https://api.adzuna.com/v1/api/jobs/${country}/search/1`
   );
