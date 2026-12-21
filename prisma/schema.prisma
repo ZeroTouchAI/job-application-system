@@ -143,7 +143,7 @@ model Application {
   /// Array of { claim, sourceRef, status } — see lib/engine/truthAudit.ts
   truthAudit Json @default("[]")
 
-  status    String   @default("suggested") // suggested | queued | drafted | applied | interview | offer | rejected
+  status    String   @default("suggested") // suggested | queued | drafted | applied | interview | offer | no_reply | rejected
   appliedAt DateTime?
 
   /// Swipe-deck decision: "right" (interested), "left" (pass), "up" (top pick).

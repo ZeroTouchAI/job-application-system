@@ -7,7 +7,7 @@ import { cardExtras } from "../../../lib/salary";
 
 const VIEWS: Record<string, string[]> = {
   interested: ["queued", "drafted"], // swiped right/up, not applied yet
-  applied: ["applied", "interview", "offer"],
+  applied: ["applied", "interview", "offer", "no_reply"],
   passed: ["rejected"],
 };
 

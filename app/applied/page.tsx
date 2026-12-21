@@ -47,6 +47,7 @@ const STATUS_LABELS: Record<string, string> = {
   applied: "Applied",
   interview: "Interview",
   offer: "Offer",
+  no_reply: "No reply",
 };
 
 function shortDate(iso: string | null): string {
@@ -102,7 +103,10 @@ function AppliedPageInner() {
   const params = useSearchParams();
   const [only, setOnly] = useState<string | null>(null);
   useEffect(() => setOnly(params.get("status")), [params]);
-  const shown = only ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer")) : items;
+  // "All" is your active applications; No reply ones live in their own tab.
+  const shown = only
+    ? items.filter((i) => i.status === only || (only === "interview" && i.status === "offer"))
+    : items.filter((i) => i.status !== "no_reply");
 
   const load = useCallback(async () => {
     setError(null);
@@ -157,6 +161,7 @@ function AppliedPageInner() {
           ["applied", "Waiting to hear"],
           ["interview", "Interviews"],
           ["offer", "Offers"],
+          ["no_reply", "No reply"],
         ].map(([v, label]) => (
           <button
             key={label}
@@ -228,7 +233,17 @@ function AppliedPageInner() {
                 Got an interview
               </button>
             )}
-            {item.status === "interview" && (
+            {(item.status === "applied" || item.status === "interview") && (
+              <button
+                className="jb-btn jb-btn-outline jb-btn-danger jb-btn-sm"
+                disabled={busyId === item.id}
+                onClick={() => setStatus(item.id, "no_reply")}
+                title="Moves it to No reply, out of your active list"
+              >
+                {item.status === "interview" ? "Didn't get it" : "No reply"}
+              </button>
+            )}
+            {(item.status === "applied" || item.status === "interview") && (
               <button
                 className="jb-btn jb-btn-green jb-btn-sm"
                 disabled={busyId === item.id}
@@ -237,18 +252,21 @@ function AppliedPageInner() {
                 Got an offer
               </button>
             )}
+            {item.status === "no_reply" && (
+              <button
+                className="jb-btn jb-btn-outline jb-btn-sm"
+                disabled={busyId === item.id}
+                onClick={() => setStatus(item.id, "interview")}
+                title="They got back to you after all"
+              >
+                They replied: got an interview
+              </button>
+            )}
             {item.applyUrl && (
               <a className="jb-btn jb-btn-outline jb-btn-sm" href={item.applyUrl} target="_blank" rel="noreferrer">
                 View posting
               </a>
             )}
-            <button
-              className="jb-btn jb-btn-blue jb-btn-sm"
-              disabled={busyId === item.id}
-              onClick={() => setStatus(item.id, "queued")}
-            >
-              Move back to Interested
-            </button>
           </div>
         </article>
       ))}

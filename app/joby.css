@@ -225,6 +225,7 @@
 .jb-applied-pill { padding: 6px 14px; border-radius: 10px; background: #dff7e8; color: #0f7a3a; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .jb-applied-interview { background: #e7e1ff; color: #4a35c9; }
 .jb-applied-offer { background: #fff0c2; color: #a15c00; }
+.jb-applied-no_reply { background: #f1f1f4; color: #6b6890; }
 
 /* ---------- Dashboard swipe stage ---------- */
 .jb-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -454,6 +455,7 @@ body:has(.jb[data-theme="dark"]) { background: #0f0e26; }
 .jb[data-theme="dark"] .jb-applied-pill { background: #14532d; color: #bbf7d0; }
 .jb[data-theme="dark"] .jb-applied-interview { background: #3a3180; color: #d8d0ff; }
 .jb[data-theme="dark"] .jb-applied-offer { background: #5b3a0b; color: #fde68a; }
+.jb[data-theme="dark"] .jb-applied-no_reply { background: #2b2a3d; color: #b9b6d6; }
 .jb[data-theme="dark"] .jb-btn-danger { color: #fca5a5; border-color: #6b2b2b; }
 .jb[data-theme="dark"] .jb-skyline { opacity: 0.55; }
 .jb[data-theme="dark"] .jb-sheet-head button { color: var(--jb-ink); }

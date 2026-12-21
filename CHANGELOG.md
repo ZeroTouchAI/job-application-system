@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.11.1] - 2026-12-20
+### Changed
+- Applied jobs: buttons are Interview prep, Got an interview, No reply (Didn't get it after an interview), Got an offer, then View posting. "Move back to Interested" is gone.
+- New "no_reply" status with its own No reply tab on Applied. Those jobs leave the active "All" list and stop sending reminders, but still count as applied. "They replied: got an interview" moves one back if they do get in touch.
+
 ## [0.11.0] - 2026-12-20
 ### Added
 - Canada or United States on every job search. Apify, Adzuna, USAJobs (US searches only), the area matching (US states work like provinces) and the clean-up all follow each search's country. Remote means "remote, open to that country". Existing searches stay Canada.

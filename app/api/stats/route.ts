@@ -22,7 +22,7 @@ export async function GET() {
       .reduce((n: number, g: { _count: { _all: number } }) => n + g._count._all, 0);
 
   const appliedApps = await db.application.findMany({
-    where: { userId, status: { in: ["applied", "interview", "offer"] } },
+    where: { userId, status: { in: ["applied", "interview", "offer", "no_reply"] } },
     include: { jobPosting: { select: { title: true, company: true } } },
     orderBy: [{ appliedAt: "desc" }, { createdAt: "desc" }],
     take: 8,
@@ -67,7 +67,7 @@ export async function GET() {
     found: grouped.reduce((n: number, g: { _count: { _all: number } }) => n + g._count._all, 0),
     interested: count("queued", "drafted"),
     passed: count("rejected"),
-    applied: count("applied", "interview", "offer"),
+    applied: count("applied", "interview", "offer", "no_reply"),
     interview: count("interview", "offer"),
     offer: count("offer"),
     appliedJobs: appliedApps.map((a: (typeof appliedApps)[number]) => ({

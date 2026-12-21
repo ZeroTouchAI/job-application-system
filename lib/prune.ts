@@ -70,7 +70,7 @@ export async function pruneOld(opts: { cutoff: Date; dryRun: boolean }): Promise
 
   const applications = await db.application.count({ where: removable });
   const keptApplied = await db.application.count({
-    where: { createdAt: { lt: cutoff }, status: { in: ["applied", "interview", "offer"] } },
+    where: { createdAt: { lt: cutoff }, status: { in: ["applied", "interview", "offer", "no_reply"] } },
   });
 
   if (!dryRun && applications > 0) {
