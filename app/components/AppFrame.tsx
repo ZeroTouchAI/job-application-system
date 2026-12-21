@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { InFrameContext } from "./frameContext";
 import MoreFromMakers from "./MoreFromMakers";
 import GuideModal from "./GuideModal";
+import DownloadModal from "./DownloadModal";
 import NotificationBell from "./NotificationBell";
 import { Dots, useMaterials } from "./materials";
 import { formatAreas } from "../../lib/areas";
@@ -277,6 +278,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [keysMissing, setKeysMissing] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [download, setDownload] = useState(false);
 
   // Nudge once per visit when Groq isn't connected yet.
   useEffect(() => {
@@ -427,6 +429,9 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
           ))}
         </div>
 
+        <button className="jb-logout jb-keys-link" onClick={() => setDownload(true)}>
+          <FileI width={16} height={16} /> Download job list
+        </button>
         <button className="jb-logout jb-keys-link" onClick={() => setGuide(true)}>
           <BulbI width={16} height={16} /> How it works
         </button>
@@ -607,6 +612,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
       </nav>
 
       {materials.modal}
+      {download && <DownloadModal onClose={() => setDownload(false)} />}
       {guide && <GuideModal needsKeys={keysMissing} onClose={() => setGuide(false)} />}
     </div>
   );

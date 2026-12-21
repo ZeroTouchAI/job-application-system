@@ -7,6 +7,10 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.12.0] - 2026-12-21
+### Added
+- "Download job list" in the sidebar, above How it works: pick a date range and download every job Joby found in it (date found, title, company, location, posted, status, date applied, job board, link) as a CSV that opens in Excel. For EI reports and recruiters.
+
 ## [0.11.1] - 2026-12-20
 ### Changed
 - Applied jobs: buttons are Interview prep, Got an interview, No reply (Didn't get it after an interview), Got an offer, then View posting. "Move back to Interested" is gone.
