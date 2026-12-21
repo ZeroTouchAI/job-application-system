@@ -1460,7 +1460,8 @@ button {
 
 /* "More from the makers" links under every footer's "Powered by". */
 .more-makers { display: block; flex-basis: 100%; margin-top: 6px; font-size: 12px; line-height: 1.7; text-align: center; opacity: 0.85; }
-.more-makers-head { display: block; font-weight: 600; margin-bottom: 6px; }
+.more-makers-head { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; font-size: 13px; }
+.more-makers-title { font-weight: 600; }
 .more-makers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; max-width: 900px; margin: 0 auto; text-align: left; }
 @media (max-width: 760px) { .more-makers-grid { grid-template-columns: 1fr; } }
 .more-makers-grid a { display: block; text-decoration: none; color: inherit; line-height: 1.4; }

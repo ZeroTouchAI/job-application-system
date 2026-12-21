@@ -245,13 +245,14 @@ export default function LandingPage() {
           <img src="/joby-leaf.svg" alt="" width={30} height={30} />
           Joby
         </span>
-        <small>
-          Powered by{" "}
-          <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-            ZeroTouchAI.com
-          </a>
-        </small>
-        <MoreFromMakers />
+        <MoreFromMakers>
+          <span>
+            Powered by{" "}
+            <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
+              ZeroTouchAI.com
+            </a>
+          </span>
+        </MoreFromMakers>
         <nav aria-label="Footer">
           <Link href="/login">Log in</Link>
           <Link href="/register">Sign up</Link>

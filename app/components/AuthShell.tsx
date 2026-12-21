@@ -33,13 +33,14 @@ export default function AuthShell({
           <Link href="/privacy">Privacy</Link> &middot; <Link href="/terms">Terms</Link> &middot;{" "}
           <Link href="/contact">Contact</Link>
         </small>
-        <small>
-          Powered by{" "}
-          <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-            ZeroTouchAI.com
-          </a>
-        </small>
-        <MoreFromMakers />
+        <MoreFromMakers>
+          <span>
+            Powered by{" "}
+            <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
+              ZeroTouchAI.com
+            </a>
+          </span>
+        </MoreFromMakers>
       </footer>
     </div>
   );

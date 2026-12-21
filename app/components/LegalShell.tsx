@@ -33,13 +33,14 @@ export default function LegalShell({
           <Link href="/terms">Terms</Link>
           <Link href="/contact">Contact</Link>
         </nav>
-        <small>
-          Powered by{" "}
-          <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-            ZeroTouchAI.com
-          </a>
-        </small>
-        <MoreFromMakers />
+        <MoreFromMakers>
+          <span>
+            Powered by{" "}
+            <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
+              ZeroTouchAI.com
+            </a>
+          </span>
+        </MoreFromMakers>
       </footer>
     </div>
   );

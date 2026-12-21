@@ -8,10 +8,14 @@ const LINKS: [string, string, string][] = [
   ["Higgsview", "https://higgsview.vercel.app/", "A free AI video and image studio with the top models at raw prices, no subscription."],
 ];
 
-export default function MoreFromMakers({ className = "" }: { className?: string }) {
+/** `children` (Powered by, version) sits on the same line as the heading. */
+export default function MoreFromMakers({ className = "", children }: { className?: string; children?: React.ReactNode }) {
   return (
     <small className={`more-makers ${className}`}>
-      <span className="more-makers-head">More from the makers</span>
+      <span className="more-makers-head">
+        {children}
+        <span className="more-makers-title">More from the makers</span>
+      </span>
       <span className="more-makers-grid">
         {LINKS.map(([name, url, what]) => (
           <a key={name} href={`${url}?utm_source=joby&utm_medium=referral`} target="_blank" rel="noreferrer">
