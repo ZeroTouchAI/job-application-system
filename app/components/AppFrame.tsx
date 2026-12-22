@@ -622,12 +622,14 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
         <footer className="jb-footer">
           <MoreFromMakers>
             <span>
-              Powered by{" "}
-              <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-                ZeroTouchAI.com
-              </a>
+              <span>
+                Powered by{" "}
+                <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
+                  ZeroTouchAI.com
+                </a>
+              </span>
+              <span className="jb-version">v{VERSION}</span>
             </span>
-            <span className="jb-version">v{VERSION}</span>
           </MoreFromMakers>
         </footer>
       </div>
