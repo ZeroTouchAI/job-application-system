@@ -1,3 +1,4 @@
+import { cleanText } from "./cleanText";
 import { SOURCES } from "./sources/registry";
 import type { ApplyMode } from "./sources/registry";
 
@@ -109,7 +110,7 @@ interface ApplicationWithPosting {
 
 /** Trims text to a card-sized summary without cutting a word in half. */
 export function summarize(text: string, max = 280): string {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = cleanText(text).replace(/\s+/g, " ");
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const lastSpace = cut.lastIndexOf(" ");

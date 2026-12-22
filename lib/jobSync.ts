@@ -1,3 +1,4 @@
+import { cleanText } from "./cleanText";
 import { db } from "./db";
 import { fetchArbeitnowJobs } from "./sources/arbeitnow";
 import { fetchGreenhouseJobs } from "./sources/greenhouse";
@@ -224,6 +225,8 @@ function jobIdentityKey(title: string, company: string): string {
 /** onlyUserId: a "Run search now" for one person (their searches, their Apify). */
 export async function runJobSync(onlyUserId?: string): Promise<JobSyncResult> {
   const rawPostings = await collectAllPostings(onlyUserId);
+  // One clean-up for every source, so no card shows raw or escaped HTML.
+  for (const raw of rawPostings) raw.rawText = cleanText(raw.rawText);
 
   let postingsUpserted = 0;
   const storedPostings: {
