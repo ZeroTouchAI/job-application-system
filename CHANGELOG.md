@@ -7,6 +7,20 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.16.0] - 2026-12-23
+
+### Added
+- About page (`/about`): why Joby exists, what it does and what you do, how the match score works, where jobs come from, why it is free.
+- FAQ page (`/faq`): 24 questions in five topics.
+- Eight more features under Why Joby on the home page: searches and places, nightly or on demand, companies to watch, applying side by side, progress, undo, privacy, light and dark.
+- The menu (How It Works, Features, About, FAQ) now shows on phones too.
+
+### Changed
+- The home page ends after Why Joby. About and FAQ moved to their own pages.
+
+### Fixed
+- Back button: after clicking a menu link on the home page and then Get Started or Log in, Back changed the address but stayed on the same page.
+
 ## [0.15.3] - 2026-12-23
 
 ### Changed

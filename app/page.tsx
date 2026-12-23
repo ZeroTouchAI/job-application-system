@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import Skyline from "./components/Skyline";
 import { JobLogo, LocationLine, MatchRing } from "./components/jobui";
@@ -7,12 +6,13 @@ import {
   BoltIcon,
   CheckCircleIcon,
   DocIcon,
+  LockIcon,
   RocketIcon,
   SwipeIcon,
   TargetIcon,
 } from "./components/authicons";
-import { MakersFooter } from "./components/MoreFromMakers";
-import { BellI, BriefcaseI, BulbI, ListI } from "./components/jbicons";
+import SiteShell, { GetStarted } from "./components/SiteShell";
+import { BellI, BriefcaseI, BulbI, FileI, ListI, MoonI, PinI, SearchI, SparkleI, UndoI } from "./components/jbicons";
 
 const WHY = [
   {
@@ -63,6 +63,54 @@ const WHY = [
     Icon: ListI,
     tone: "amber",
   },
+  {
+    title: "Your places, your searches",
+    text: "Canada or the United States, the cities, provinces or states you pick, and remote if you want it. Save up to 20 searches.",
+    Icon: PinI,
+    tone: "violet",
+  },
+  {
+    title: "Every night, or right now",
+    text: "Joby looks for new jobs every night. Can't wait? Run a search yourself, up to once every 30 minutes.",
+    Icon: SearchI,
+    tone: "indigo",
+  },
+  {
+    title: "Companies you want",
+    text: "Name companies that hire through Greenhouse or Lever, or add a job feed, and Joby checks them too.",
+    Icon: BriefcaseI,
+    tone: "green",
+  },
+  {
+    title: "Apply side by side",
+    text: "On a computer, the employer's form opens beside Joby, so your resume and answers are right there.",
+    Icon: FileI,
+    tone: "amber",
+  },
+  {
+    title: "Your progress at a glance",
+    text: "New jobs per day, how many you applied to this week, and your weekly streak.",
+    Icon: SparkleI,
+    tone: "violet",
+  },
+  {
+    title: "Change your mind",
+    text: "Undo your last swipe, or move a job you passed on back to Interested.",
+    Icon: UndoI,
+    tone: "indigo",
+  },
+  {
+    title: "Your information stays yours",
+    text: "Your keys are encrypted, there are no ads, and you can delete your account and everything in it any time.",
+    Icon: LockIcon,
+    tone: "green",
+  },
+  {
+    title: "Day or night, phone or computer",
+    text: "Light and dark looks, and it all works in the browser. Nothing to install.",
+    Icon: MoonI,
+    tone: "amber",
+  },
 ];
 
 const STEPS = [
@@ -92,72 +140,9 @@ const STEPS = [
   },
 ];
 
-const FAQ: { q: string; a: ReactNode }[] = [
-  {
-    q: "Is Joby really free?",
-    a: "Yes. There is no paid plan and no ads. Joby runs on your own free Groq account, and Apify if you want it. Both have a free plan with limits that reset, and Joby shows how much Apify credit you have left. The code is open source too.",
-  },
-  {
-    q: "What are the keys, and why do I need them?",
-    a: "A key lets Joby use your own account at another service. Groq is the AI that reads your resume and writes your documents, so Joby needs it to match and write. Apify is optional. The API Keys page shows how to get each one, and your keys are encrypted before they are saved.",
-  },
-  {
-    q: "Does Joby apply for me?",
-    a: "No. Joby prepares your resume and cover letter and opens the employer's own application. You check everything and submit it yourself.",
-  },
-  {
-    q: "Where do the jobs come from?",
-    a: "From company career pages on Greenhouse, Lever and Ashby, and from Indeed and LinkedIn if you add an Apify token. You can also add specific companies to watch.",
-  },
-  {
-    q: "Which countries does it cover?",
-    a: "Canada and the United States. You choose the country and the cities, provinces or states for each search, and you can include remote jobs.",
-  },
-  {
-    q: "How often does it look for jobs?",
-    a: "Every night. You can also click Run search now, up to once every 30 minutes.",
-  },
-  {
-    q: "Will Joby make things up on my resume?",
-    a: "Joby is told to use only what is in the resume you upload, and it checks what it wrote against it. It is still AI, so read every document before you send it.",
-  },
-  {
-    q: "What happens to my information?",
-    a: (
-      <>
-        It is used to run your job search and is never sold. You can delete your account and everything in it from your
-        Profile page. Read the <Link href="/privacy">Privacy</Link> and <Link href="/terms">Terms</Link> pages for the
-        details, or <Link href="/contact">contact us</Link>.
-      </>
-    ),
-  },
-];
-
 export default function LandingPage() {
   return (
-    <div className="lp">
-      {/* ---------- Header ---------- */}
-      <header className="lp-nav">
-        <Link href="/" className="lp-logo" aria-label="Joby home">
-          <img src="/joby-leaf.svg" alt="" width={44} height={44} />
-          <span>Joby</span>
-        </Link>
-        <nav className="lp-links" aria-label="Sections">
-          <a href="#how">How It Works</a>
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div className="lp-nav-right">
-          <Link href="/login" className="lp-login">
-            Log in
-          </Link>
-          <Link href="/register" className="lp-btn lp-btn-sm">
-            Get Started
-          </Link>
-        </div>
-      </header>
-
+    <SiteShell>
       {/* ---------- Hero ---------- */}
       <section className="lp-hero">
         <div className="lp-hero-copy">
@@ -264,51 +249,8 @@ export default function LandingPage() {
           <DocIcon width={22} height={22} />
           Every job shows its location and when it was posted, plus pay and work mode when the employer lists them.
         </div>
+        <GetStarted />
       </section>
-
-      {/* ---------- About ---------- */}
-      <section id="about" className="lp-section lp-about">
-        <h2>About</h2>
-        <p>
-          Looking for work is a job in itself. Joby, built by ZeroTouchAI, takes over the repetitive part: it searches
-          every night in the places you pick, scores each job against your resume, and prepares a resume and cover
-          letter for the ones you like. You always review and send every application yourself.
-        </p>
-        <p>
-          Joby is free and open source. Anyone can read the code, suggest a change or run their own copy from{" "}
-          <a href="https://github.com/ZeroTouchAI/job-application-system" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          .
-        </p>
-      </section>
-
-      {/* ---------- FAQ ---------- */}
-      <section id="faq" className="lp-section lp-faq">
-        <h2>FAQ</h2>
-        <div className="lp-faq-list">
-          {FAQ.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-        <div className="lp-final">
-          <Link href="/register" className="lp-btn lp-btn-lg">
-            Get Started Free <ArrowIcon />
-          </Link>
-        </div>
-      </section>
-
-      {/* ---------- Footer ---------- */}
-      <footer className="lp-foot">
-        <span className="lp-foot-brand">
-          <img src="/joby-leaf.svg" alt="" width={30} height={30} />
-          Joby
-        </span>
-        <MakersFooter color="inherit" link="inherit" />
-      </footer>
-    </div>
+    </SiteShell>
   );
 }
