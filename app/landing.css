@@ -127,7 +127,7 @@
 .lp-section.ab-end { background: linear-gradient(180deg, #fbfaff, #f3efff); }
 .ab-end h2 { margin-bottom: 0; }
 
-.lp-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 34px clamp(16px, 4vw, 56px); background: linear-gradient(180deg, #221c5c, #14123a); color: #e9e6ff; border-radius: 40px 40px 0 0; }
+.lp-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 34px clamp(16px, 4vw, 56px); background: linear-gradient(180deg, #221c5c, #14123a); color: #e9e6ff; border-radius: 40px 40px 0 0; }
 .lp-foot-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; color: #fff; }
 .lp-foot small { font-size: 13.5px; } .lp-foot a { color: #fff; font-weight: 700; }
 
@@ -171,7 +171,7 @@
   .lp-steps { grid-template-columns: minmax(0, 1fr); }
   .lp-why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
   .lp-why-item { border-right: 0; padding: 0 10px; }
-  .lp-foot { justify-content: center; text-align: center; }
+  .lp-foot { grid-template-columns: 1fr; justify-items: center; text-align: center; }
 }
 @media (max-width: 520px) {
   .lp-mini li { padding: 0 12px; }

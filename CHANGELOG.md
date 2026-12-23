@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.16.1] - 2026-12-23
+
+### Changed
+- "Powered by", the version and "More from the makers" sit in the middle of the footer on the home, About, FAQ, Privacy, Terms and Contact pages.
+
 ## [0.16.0] - 2026-12-23
 
 ### Added
