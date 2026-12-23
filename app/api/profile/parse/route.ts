@@ -34,6 +34,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No resume provided" }, { status: 400 });
     }
 
+    if (text.length > 60_000) return NextResponse.json({ error: "That resume is too long. Trim it to about 20 pages." }, { status: 400 });
+
     const userId = (session.user as { id: string }).id;
     const result = await parseProfileText(text, await userGroqKey(userId));
     if (result.error || !result.profile) {

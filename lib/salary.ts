@@ -1,3 +1,4 @@
+import { webUrl } from "./cleanText";
 /**
  * Salary, logo and posting-detail helpers. Pure functions only (no Prisma,
  * no Next) so both the sync script and client pages can import them.
@@ -134,7 +135,7 @@ export function cardExtras(p: {
 }) {
   return {
     salaryText: formatSalary(p),
-    logoUrl: p.logoUrl ?? null,
+    logoUrl: webUrl(p.logoUrl),
     workMode: p.workMode ?? null,
     postedAt: (p.postedAt ?? p.fetchedAt ?? new Date()).toISOString(),
   };

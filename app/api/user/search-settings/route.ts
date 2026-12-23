@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../../lib/auth";
 import { db } from "../../../../lib/db";
-import { normalizeLocation } from "../../../../lib/areas";
+import { MAX_SEARCHES, searchData } from "../../../../lib/searchInput";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -33,26 +33,15 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const userId = (session.user as { id: string }).id;
 
-    if (!body.niche || typeof body.niche !== "string" || !body.niche.trim()) {
-      return NextResponse.json(
-        { error: "A job title or niche is required." },
-        { status: 400 }
-      );
+    const data = searchData(body);
+    if (!data) {
+      return NextResponse.json({ error: "A job title or niche is required." }, { status: 400 });
+    }
+    if ((await db.searchCriteria.count({ where: { userId } })) >= MAX_SEARCHES) {
+      return NextResponse.json({ error: `You can save up to ${MAX_SEARCHES} searches. Edit or delete one first.` }, { status: 400 });
     }
 
-    const created = await db.searchCriteria.create({
-      data: {
-        userId,
-        niche: body.niche.trim(),
-        location: normalizeLocation(body.location),
-        remoteOnly: !!body.remoteOnly,
-        country: body.country === "US" ? "US" : "CA",
-        keywords: Array.isArray(body.keywords) ? body.keywords : [],
-        greenhouseBoards: Array.isArray(body.greenhouseBoards) ? body.greenhouseBoards : [],
-        leverBoards: Array.isArray(body.leverBoards) ? body.leverBoards : [],
-        rssFeeds: Array.isArray(body.rssFeeds) ? body.rssFeeds : [],
-      },
-    });
+    const created = await db.searchCriteria.create({ data: { userId, ...data } });
 
     return NextResponse.json({ criteria: created });
   } catch (err) {

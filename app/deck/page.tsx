@@ -489,7 +489,7 @@ export default function DeckPage() {
           <h1>
             Find Your Next <span className="jb-accent">Opportunity</span>
           </h1>
-          <p>Swipe jobs, find your perfect match in Canada.</p>
+          <p>Swipe jobs, find your perfect match.</p>
         </div>
         <div className="jb-today" aria-label={`${left} jobs left in your deck`}>
           <span className="jb-today-ring">

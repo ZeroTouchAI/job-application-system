@@ -12,7 +12,7 @@ const VALID_STATUSES = ["suggested", "queued", "drafted", "applied", "interview"
  */
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -21,7 +21,7 @@ export async function PATCH(
 
   const userId = (session.user as { id: string }).id;
 
-  const existing = await db.application.findUnique({ where: { id: params.id } });
+  const existing = await db.application.findUnique({ where: { id: (await params).id } });
   if (!existing || existing.userId !== userId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -37,7 +37,7 @@ export async function PATCH(
   }
 
   const application = await db.application.update({
-    where: { id: params.id },
+    where: { id: existing.id },
     data: {
       status,
       // Stamp appliedAt the first time a job crosses into "applied";

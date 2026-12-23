@@ -4,7 +4,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { checkRateLimit } from "./rateLimit";
+import { checkRateLimit, getClientIp } from "./rateLimit";
 
 /**
  * Self-contained email/password auth — no third-party auth vendor
@@ -34,16 +34,19 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
         remember: { label: "Remember me", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = credentials.email.trim().toLowerCase();
 
-        // Rate limit per email so an attacker can't brute-force a
-        // single account's password by hammering this endpoint,
-        // regardless of how many IPs they spread the attempts across.
-        const { allowed } = checkRateLimit(`login:${email}`, 5, 15 * 60 * 1000);
-        if (!allowed) return null;
+        // Slow down password guessing: per person and place, per place, and
+        // per account however many places the guesses come from. The last one
+        // is higher so a stranger can't easily lock someone out.
+        const ip = getClientIp(new Headers(req.headers as Record<string, string>));
+        const quarter = 15 * 60 * 1000;
+        for (const [key, limit] of [[`login:${email}:${ip}`, 10], [`login-ip:${ip}`, 40], [`login-email:${email}`, 60]] as const) {
+          if (!(await checkRateLimit(key, limit, quarter)).allowed) throw new Error("TOO_MANY");
+        }
 
         const user = await db.user.findUnique({
           where: { email },
@@ -77,11 +80,18 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     // First Google sign-in creates the Joby account; same email = same account.
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return true;
       const email = user.email?.trim().toLowerCase();
       if (!email) return false;
-      await db.user.upsert({ where: { email }, update: {}, create: { email, passwordHash: "" } });
+      if ((profile as { email_verified?: boolean } | undefined)?.email_verified === false) return false;
+      const u = await db.user.findUnique({ where: { email }, select: { googleAt: true } });
+      // Sign-up by password doesn't prove who owns an email. Google does. So the
+      // first Google sign-in drops any password set before it, and jwt() below
+      // ends the sessions opened with it: nobody can open an account in someone
+      // else's name and wait inside it for them.
+      if (!u) await db.user.create({ data: { email, passwordHash: "", googleAt: new Date() } });
+      else if (!u.googleAt) await db.user.update({ where: { email }, data: { passwordHash: "", googleAt: new Date() } });
       return true;
     },
     async jwt({ token, user, account }) {
@@ -89,14 +99,23 @@ export const authOptions: NextAuthOptions = {
         const u = await db.user.findUnique({ where: { email: user.email!.trim().toLowerCase() } });
         token.id = u?.id;
         token.remember = true;
+        token.at = Date.now();
       } else if (user) {
         token.id = user.id;
         token.remember = (user as { remember?: boolean }).remember !== false;
+        token.at = Date.now();
+      } else if (token.id) {
+        // Every request: a deleted account, or a session from before the first Google sign-in, is signed out.
+        const u = await db.user.findUnique({ where: { id: token.id as string }, select: { googleAt: true } });
+        if (!u || (u.googleAt && (Number(token.at) || 0) < u.googleAt.getTime())) delete token.id;
       }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) (session.user as { id?: string }).id = token.id as string;
+      // No id means signed out. Never hand the routes a user without one:
+      // Prisma reads "userId: undefined" as "everybody".
+      if (session.user && token.id) (session.user as { id?: string }).id = token.id as string;
+      else delete session.user;
       return session;
     },
   },

@@ -4,7 +4,7 @@ export const metadata = { title: "Privacy | Joby" };
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy" updated="November 13, 2026">
+    <LegalShell title="Privacy" updated="December 22, 2026">
       <p>
         This page explains in plain language what Joby stores about you and why. It is a working summary written by the
         people who build Joby, not legal advice.
@@ -12,13 +12,15 @@ export default function PrivacyPage() {
 
       <h2>What Joby stores</h2>
       <ul>
-        <li>Your email address and a hashed (not readable) password.</li>
+        <li>Your email address and, if you use one, a hashed (not readable) password. If you sign in with Google, Joby gets your email address from Google and nothing else from your account.</li>
+        <li>Your Groq key and Apify token, if you add them. They are encrypted, and Joby only ever shows you the last 4 characters.</li>
         <li>Details you enter: name, address, city, phone number and LinkedIn ID.</li>
-        <li>The resume or profile text you paste, and the roles, skills and certifications Joby reads from it.</li>
-        <li>Your saved searches: job titles, areas and whether remote jobs are included.</li>
+        <li>The text of the resume you upload, and the roles, skills and certifications Joby reads from it.</li>
+        <li>Your saved searches: job titles, country, areas, extra keywords, companies and feeds.</li>
         <li>Answers to common application questions that you choose to save, such as expected salary or work authorization. You can clear any answer at any time.</li>
-        <li>Jobs Joby finds for you, and what you do with them: interested, passed, applied, interview or offer.</li>
-        <li>The resumes and cover letters you generate are made for you to download. Joby keeps the records of what was generated for each job.</li>
+        <li>Jobs Joby finds for you, and what you do with them: interested, passed, applied, interview, offer or removed.</li>
+        <li>Resumes, cover letters and interview prep are made when you ask for them and sent to your browser. Joby keeps a check of what each document was based on.</li>
+        <li>For a short time, a scrambled form of your email and internet address, to slow down password guessing.</li>
       </ul>
 
       <h2>How it is used</h2>
@@ -31,13 +33,15 @@ export default function PrivacyPage() {
       <ul>
         <li>Hosting and database providers that run the site.</li>
         <li>
-          An AI service (Groq) receives your resume text and the job text when Joby reads your resume or writes a tailored
-          resume or cover letter.
+          Groq, an AI service, receives your resume and the job text when Joby reads your resume, writes a document or
+          prepares you for an interview. This runs through your own Groq account.
         </li>
         <li>
-          Job listings come from company career pages (Greenhouse, Lever, Ashby) and job boards. Your personal details are
-          not sent to those sources; only the search terms and places you chose are used to look for jobs.
+          Job listings come from company career pages (Greenhouse, Lever, Ashby) and, if you add an Apify token, from
+          Indeed and LinkedIn through your own Apify account. Only your search words and places are sent, never your
+          resume or contact details.
         </li>
+        <li>Company logos load from other websites, so those sites can see that your browser asked for a picture.</li>
       </ul>
 
       <h2>What Joby does not do</h2>
@@ -53,9 +57,9 @@ export default function PrivacyPage() {
 
       <h2>Your choices</h2>
       <p>
-        You can change your profile, resume and searches at any time. There is no self-serve delete button for your whole
-        account yet. To have your account and data deleted, get in touch through the{" "}
-        <a href="/contact">Contact page</a>.
+        You can change your profile, resume, keys and searches at any time. To delete your account and everything stored
+        with it, use <b>Delete my account</b> at the bottom of your Profile page. It happens right away and can&apos;t be
+        undone. Questions? See the <a href="/contact">Contact page</a>.
       </p>
     </LegalShell>
   );

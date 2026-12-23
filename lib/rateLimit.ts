@@ -1,73 +1,31 @@
-/**
- * Minimal in-memory rate limiter for auth endpoints.
- *
- * Intentionally dependency-free (no Redis) to match this project's
- * no-paid-infra philosophy (see lib/auth.ts). Caveat: state lives in
- * process memory, so on a multi-instance or cold-start-heavy
- * deployment (e.g. serverless with several concurrent instances) each
- * instance keeps its own counters, which weakens - but doesn't
- * eliminate - the protection. Sufficient for a self-hosted
- * single-instance deployment; swap in a Redis- or DB-backed limiter if
- * you run this behind multiple concurrent instances.
- */
-
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
-
-const buckets = new Map<string, Bucket>();
-
-// Periodically clear expired buckets so this map doesn't grow forever
-// on a long-running process. unref() so this timer never keeps the
-// process alive by itself (relevant for the CLI sync script, which
-// doesn't use this module but shares the process model).
-const cleanupInterval = setInterval(() => {
-  const now = Date.now();
-  for (const [key, bucket] of buckets) {
-    if (bucket.resetAt <= now) buckets.delete(key);
-  }
-}, 10 * 60 * 1000);
-cleanupInterval.unref?.();
-
-export interface RateLimitResult {
-  allowed: boolean;
-  retryAfterSeconds?: number;
-}
+import crypto from "node:crypto";
+import { db } from "./db";
 
 /**
- * Fixed-window rate limiter. Returns whether the request identified by
- * `key` is allowed under `limit` requests per `windowMs`.
+ * Counts attempts in the database, because on Vercel every request may land
+ * on a different server and a counter in memory would never fill up.
+ * Keys (emails, IP addresses) are stored hashed.
  */
-export function checkRateLimit(
+export async function checkRateLimit(
   key: string,
   limit: number,
   windowMs: number
-): RateLimitResult {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true };
-  }
-
-  if (bucket.count >= limit) {
-    return {
-      allowed: false,
-      retryAfterSeconds: Math.ceil((bucket.resetAt - now) / 1000),
-    };
-  }
-
-  bucket.count++;
-  return { allowed: true };
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const id = crypto.createHash("sha256").update(key).digest("hex");
+  const now = BigInt(Date.now());
+  const until = now + BigInt(windowMs);
+  const [row] = await db.$queryRaw<{ count: number; resetAt: bigint }[]>`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES (${id}, 1, ${until})
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "RateLimit"."resetAt" <= ${now} THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" <= ${now} THEN ${until} ELSE "RateLimit"."resetAt" END
+    RETURNING "count", "resetAt"`;
+  // Sweep old rows now and then, so the table stays small.
+  if (Math.random() < 0.02) await db.rateLimit.deleteMany({ where: { resetAt: { lte: now } } });
+  return { allowed: row.count <= limit, retryAfterSeconds: Math.max(1, Math.ceil(Number(row.resetAt - now) / 1000)) };
 }
 
-/** Best-effort client IP extraction from standard proxy headers. */
+/** The visitor's IP. Vercel overwrites this header, so it can't be faked there. */
 export function getClientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  const real = headers.get("x-real-ip");
-  if (real) return real;
-  return "unknown";
+  return headers.get("x-forwarded-for")?.split(",")[0].trim() || headers.get("x-real-ip") || "unknown";
 }

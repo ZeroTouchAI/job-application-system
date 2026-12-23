@@ -39,7 +39,7 @@ export async function PUT(req: NextRequest) {
     const userId = (session.user as { id: string }).id;
 
     // Every field goes on the resume header, so all are required.
-    const t = (k: string) => (typeof body[k] === "string" ? body[k].trim() : "");
+    const t = (k: string) => (typeof body[k] === "string" ? body[k].trim().slice(0, 200) : "");
     const labels: Record<string, string> = {
       firstName: "First name",
       lastName: "Last name",
@@ -96,4 +96,16 @@ export async function PUT(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/** Deletes the account and everything Joby stored for it. */
+export async function DELETE() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const id = (session.user as { id: string }).id;
+  await db.jobPosting.deleteMany({ where: { source: `rss:${id}` } });
+  await db.user.delete({ where: { id } }); // profile, searches, answers and jobs go with it
+  return NextResponse.json({ deleted: true });
 }

@@ -14,10 +14,15 @@ const display = Fraunces({
   display: "swap",
 });
 
+const title = "Joby: find your next job, free";
+const description =
+  "Joby finds jobs in Canada and the United States that match your resume, then helps you write the resume, cover letter and follow-up. Free and open source.";
+
 export const metadata = {
-  title: "Joby: Land your next job, honestly",
-  description:
-    "A free, open-source job-search co-pilot by ZeroTouchAI: tailored resumes grounded in your verified skills, job postings sourced from legitimate APIs, applications you always review before they go out.",
+  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://job-application-system-wine.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, siteName: "Joby", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

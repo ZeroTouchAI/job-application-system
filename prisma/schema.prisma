@@ -11,6 +11,8 @@ model User {
   id            String    @id @default(cuid())
   email         String    @unique
   passwordHash  String
+  /// First Google sign-in, which proves the email is theirs (lib/auth.ts).
+  googleAt      DateTime?
   createdAt     DateTime  @default(now())
 
   /// The user's own keys, encrypted (lib/userKeys.ts). Joby never uses the owner's.
@@ -31,6 +33,13 @@ model User {
   applications    Application[]
   searchCriteria  SearchCriteria[]
   answers         CriteriaAnswer[]
+}
+
+/// Attempt counters for sign-in and sign-up (lib/rateLimit.ts).
+model RateLimit {
+  key     String @id
+  count   Int
+  resetAt BigInt
 }
 
 /// One saved job search. A user can have several of these at once
@@ -98,7 +107,7 @@ model Profile {
 
 model JobPosting {
   id          String   @id @default(cuid())
-  source      String   // "arbeitnow" | "greenhouse" | "lever" | "rss"
+  source      String   // "greenhouse" | "lever" | "ashby" | "apify" | "rss:<userId>" (private to that user) ...
   sourceId    String   // id/slug from the source, for de-duping
   title       String
   company     String

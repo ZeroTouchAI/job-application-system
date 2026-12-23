@@ -32,7 +32,11 @@ export default function LoginPage() {
     setLoading(false);
 
     if (result?.error) {
-      setError("That email and password don't match. Please try again.");
+      setError(
+        result.error === "TOO_MANY"
+          ? "Too many tries. Wait 15 minutes, then sign in again."
+          : "That email and password don't match. Please try again."
+      );
       return;
     }
 

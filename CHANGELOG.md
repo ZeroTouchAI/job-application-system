@@ -7,6 +7,26 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.15.0] - 2026-12-22
+### Changed
+- Home page, How It Works, Features, About and FAQ rewritten to match what Joby does today (Canada and the United States, your own free keys, saved answers, interview prep, reminders and the rest).
+- The Log in, Sign up, Privacy, Terms and Contact links are gone from the bottom of the home page. Log in now shows at the top on phones too. Privacy, Terms and Contact are linked from the FAQ and the sign-up page.
+- Privacy, Terms and Contact pages brought up to date.
+- Next.js 16, React 19, NextAuth 4.24.15 and Zod 4. `npm audit` is clean. `package-lock.json` is now committed, so every install gets the same versions.
+### Added
+- Delete my account, at the bottom of the Profile page.
+- A picture and description when someone shares a link to Joby.
+### Security
+- The first Google sign-in on an email clears a password set before it and ends the sessions opened with it, so nobody can open an account in someone else's name and wait inside it.
+- A session for a deleted account stops working right away, and no route ever runs without a user ID.
+- Sign-in and sign-up limits are counted in the database, not in each server's memory.
+- Jobs from an RSS feed are shown only to the person who added the feed. Feeds can't reach private network addresses, and are limited in size and time.
+- Only normal web links are accepted for job and logo addresses.
+- "Run search now" can't be started twice at once.
+- Limits on saved searches, resume length and password length. Excel formulas in the job list download are defused.
+- Security headers, including a content security policy.
+- `npm run test:safe` checks the address and input rules.
+
 ## [0.14.2] - 2026-12-21
 ### Added
 - Dashboard swipe card: "i" button in the bottom-right corner opens the same job details popup as List view. Arrow-key swipes pause while it's open; Esc closes it.

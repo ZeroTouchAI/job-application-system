@@ -5,12 +5,14 @@ const ENTITIES: Record<string, string> = {
   rdquo: '"', ldquo: '"', ndash: "-", mdash: "-", hellip: "...", bull: "-", middot: "-",
 };
 
+const codePoint = (n: number) => (n <= 0x10ffff ? String.fromCodePoint(n) : "");
+
 function decode(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e: string) => {
     const k = e.toLowerCase();
     if (k in ENTITIES) return ENTITIES[k];
-    if (k.startsWith("#x")) return String.fromCodePoint(parseInt(k.slice(2), 16));
-    if (k.startsWith("#")) return String.fromCodePoint(parseInt(k.slice(1), 10));
+    if (k.startsWith("#x")) return codePoint(parseInt(k.slice(2), 16));
+    if (k.startsWith("#")) return codePoint(parseInt(k.slice(1), 10));
     return m;
   });
 }
@@ -28,4 +30,15 @@ export function cleanText(html: string): string {
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/** The address if it is a normal web link, else null. Keeps "javascript:" and friends out of our links. */
+export function webUrl(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  try {
+    const u = new URL(v.trim());
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
 }

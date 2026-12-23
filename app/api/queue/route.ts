@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/auth";
 import { db } from "../../../lib/db";
 import { APPLY_MODE_LABEL, applyModeFor, attributionFor, sourceLabel } from "../../../lib/deck";
+import { webUrl } from "../../../lib/cleanText";
 import { cardExtras } from "../../../lib/salary";
 
 const VIEWS: Record<string, string[]> = {
@@ -49,12 +50,12 @@ export async function GET(req: Request) {
       company: a.jobPosting.company,
       location: a.jobPosting.location,
       remote: a.jobPosting.remote,
-      source: a.jobPosting.source,
+      source: a.jobPosting.source.split(":")[0],
       sourceLabel: sourceLabel(a.jobPosting.source),
       attribution: attributionFor(a.jobPosting.source),
       applyMode,
       applyModeLabel: APPLY_MODE_LABEL[applyMode],
-      applyUrl: a.jobPosting.applyUrl,
+      applyUrl: webUrl(a.jobPosting.applyUrl),
       applyEmail: a.jobPosting.applyEmail,
       appliedAt: a.appliedAt ? a.appliedAt.toISOString() : null,
       savedAt: (a.swipedAt ?? a.createdAt).toISOString(),

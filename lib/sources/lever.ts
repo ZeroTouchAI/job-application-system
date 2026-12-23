@@ -45,7 +45,7 @@ function intervalToPeriod(interval?: string): string | null {
 export async function fetchLeverJobs(
   company: string
 ): Promise<(RawPosting & PostingExtras)[]> {
-  const url = `https://api.lever.co/v0/postings/${company}?mode=json`;
+  const url = `https://api.lever.co/v0/postings/${encodeURIComponent(company)}?mode=json`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
 
   if (!res.ok) {

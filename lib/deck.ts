@@ -69,6 +69,7 @@ export function attributionFor(source: string): string | null {
 }
 
 export function sourceLabel(source: string): string {
+  if (source.startsWith("rss")) return "Your RSS feed";
   return SOURCES.find((s) => s.id === source)?.name ?? source;
 }
 
@@ -130,7 +131,7 @@ export function toDeckCard(app: ApplicationWithPosting): DeckCard {
     company: p.company,
     location: p.location,
     remote: p.remote,
-    source: p.source,
+    source: p.source.split(":")[0],
     sourceLabel: sourceLabel(p.source),
     attribution: attributionFor(p.source),
     applyMode,

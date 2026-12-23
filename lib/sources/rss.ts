@@ -1,4 +1,5 @@
 import Parser from "rss-parser";
+import { fetchPublicText } from "../safeFetch";
 import type { RawPosting } from "./arbeitnow";
 
 /**
@@ -12,9 +13,9 @@ export async function fetchRssJobs(
   feedUrl: string,
   sourceName = "rss"
 ): Promise<RawPosting[]> {
-  const feed = await parser.parseURL(feedUrl);
+  const feed = await parser.parseString(await fetchPublicText(feedUrl));
 
-  return (feed.items || []).map((item) => ({
+  return (feed.items || []).slice(0, 200).map((item) => ({
     source: sourceName,
     sourceId: item.guid || item.link || item.title || crypto.randomUUID(),
     title: item.title || "Untitled posting",

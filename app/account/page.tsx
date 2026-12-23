@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { refreshFrame } from "../components/AppFrame";
 
 export default function AccountPage() {
@@ -68,6 +68,13 @@ export default function AccountPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function deleteAccount() {
+    if (window.prompt("This deletes your account, resume, searches, answers and jobs for good. Type DELETE to confirm.")?.trim().toUpperCase() !== "DELETE") return;
+    const res = await fetch("/api/account", { method: "DELETE" }).catch(() => null);
+    if (res?.ok) signOut({ callbackUrl: "/" });
+    else setError("Couldn't delete your account. Please try again.");
   }
 
   return (
@@ -152,6 +159,14 @@ export default function AccountPage() {
             </div>
           </>
         )}
+      </div>
+
+      <div className="jb-panel">
+        <h2 className="jb-panel-title">Delete my account</h2>
+        <p className="jb-panel-sub">Removes your account and everything stored with it, right away. This can&apos;t be undone.</p>
+        <button className="jb-btn jb-btn-outline jb-btn-danger" onClick={deleteAccount}>
+          Delete my account
+        </button>
       </div>
     </div>
   );

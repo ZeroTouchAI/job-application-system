@@ -50,7 +50,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Create Your Account" subtitle="Start finding jobs across Canada">
+    <AuthShell title="Create Your Account" subtitle="Free job matches in Canada and the United States">
       <GoogleButton />
       <form onSubmit={handleSubmit} className="au-form">
         {error && <div className="au-error">{error}</div>}
@@ -93,6 +93,11 @@ export default function RegisterPage() {
         <button type="submit" className="au-submit" disabled={loading}>
           {loading ? "Creating account..." : "Create Account"} {!loading && <ArrowIcon />}
         </button>
+
+        <p className="au-agree">
+          By creating an account you agree to the <Link href="/terms">Terms</Link> and{" "}
+          <Link href="/privacy">Privacy</Link> pages.
+        </p>
 
         <p className="au-switch">
           Already have an account? <Link href="/login">Sign In</Link>

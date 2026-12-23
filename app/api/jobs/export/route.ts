@@ -5,7 +5,8 @@ import { db } from "../../../../lib/db";
 
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 const cell = (v: unknown) => {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // Excel would run it as a formula
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

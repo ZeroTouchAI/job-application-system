@@ -6,7 +6,7 @@ import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
 export async function POST(req: NextRequest) {
   // Rate limit by IP to slow down scripted registration spam/abuse.
   const ip = getClientIp(req.headers);
-  const { allowed, retryAfterSeconds } = checkRateLimit(
+  const { allowed, retryAfterSeconds } = await checkRateLimit(
     `register:${ip}`,
     5,
     15 * 60 * 1000
@@ -16,23 +16,29 @@ export async function POST(req: NextRequest) {
       { error: "Too many registration attempts. Please try again in a few minutes." },
       {
         status: 429,
-        headers: retryAfterSeconds
-          ? { "Retry-After": String(retryAfterSeconds) }
-          : undefined,
+        headers: { "Retry-After": String(retryAfterSeconds) },
       }
     );
   }
 
   try {
-    const body = (await req.json()) as { email?: string; password?: string };
-    const email = body.email?.trim().toLowerCase();
-    const { password } = body;
+    const body = (await req.json()) as { email?: unknown; password?: unknown };
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
     if (!email || !password) {
       return NextResponse.json(
         { error: "Email and password are required" },
         { status: 400 }
       );
+    }
+
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "That email address doesn't look right." }, { status: 400 });
+    }
+
+    if (password.length > 200) {
+      return NextResponse.json({ error: "Password must be 200 characters or less" }, { status: 400 });
     }
 
     if (password.length < 8) {
@@ -60,10 +66,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Registration failed:", err);
     return NextResponse.json(
-      {
-        error:
-          "Registration failed on the server. This usually means the database connection isn't configured correctly. Check DATABASE_URL.",
-      },
+      { error: "Something went wrong creating your account. Please try again in a moment." },
       { status: 500 }
     );
   }

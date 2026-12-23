@@ -16,11 +16,16 @@ export default function ContactPage() {
         . Please do not include passwords or personal details in a public issue.
       </p>
 
-      <h2>Account and data requests</h2>
+      <h2>Found a security problem?</h2>
       <p>
-        To ask for your account and data to be deleted, open an issue titled &ldquo;Account deletion request&rdquo; and
-        leave out anything personal other than the email you signed up with. A private email address will be added
-        here.
+        Please don&apos;t post the details in public. Open an issue on GitHub that only says you found a security
+        problem, and we&apos;ll arrange a private way to share it.
+      </p>
+
+      <h2>Delete your account</h2>
+      <p>
+        Open your Profile page in Joby and choose <b>Delete my account</b> at the bottom. Everything stored with it is
+        removed right away.
       </p>
 
       <p>

@@ -24,7 +24,7 @@ To keep this project free, legal, and safe to self-host, it deliberately does
 
 - Scrape LinkedIn *profiles*, or any site that forbids scraping, by default.
   The optional Indeed/LinkedIn **job-posting** source (Apify, off unless
-  a user adds their own Apify token on the Profile page) is an opt-in exception; see
+  a user adds their own Apify token on the API Keys page) is an opt-in exception; see
   [`docs/scraping-policy.md`](./docs/scraping-policy.md) before enabling it.
 - Discover or guess personal/hiring-manager email addresses via third-party
   "contact enrichment" APIs (Apollo, RocketReach, etc.).
@@ -48,7 +48,7 @@ product spec.
 
 ## Stack
 
-- **Next.js 14** (App Router, TypeScript) — single full-stack app
+- **Next.js 16** (App Router, TypeScript) — single full-stack app
 - **PostgreSQL + Prisma** — works with any Postgres host (Neon, Railway,
   Supabase-as-plain-Postgres, or local Docker) — free tiers available
   everywhere, no vendor lock-in

@@ -1,4 +1,4 @@
-import { cleanText } from "./cleanText";
+import { cleanText, webUrl } from "./cleanText";
 import { toDeckCard } from "./deck";
 import { cardExtras } from "./salary";
 
@@ -21,7 +21,7 @@ export function richCard(app: CardSource) {
     ...cardExtras(p as Parameters<typeof cardExtras>[0]),
     postedExact: !!p.postedAt,
     addedAt: (p.fetchedAt ?? new Date()).toISOString(),
-    applyUrl: p.applyUrl ?? null,
+    applyUrl: webUrl(p.applyUrl),
     // The description, tidied and capped, for the open "About this job" text.
     details: cleanText(p.rawText || "").slice(0, 2000),
   };

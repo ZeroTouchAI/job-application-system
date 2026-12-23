@@ -1,4 +1,4 @@
-import { cleanText } from "./cleanText";
+import { cleanText, webUrl } from "./cleanText";
 import { db } from "./db";
 import { fetchArbeitnowJobs } from "./sources/arbeitnow";
 import { fetchGreenhouseJobs } from "./sources/greenhouse";
@@ -125,13 +125,15 @@ async function collectAllPostings(onlyUserId?: string): Promise<Posting[]> {
 
   // RSS: any feed URLs a user has attached to one of their saved
   // searches — e.g. a saved-search feed from a regional job board.
-  const rssFeeds = new Set<string>();
+  // Anyone can write a feed, so its jobs are only ever shown to the user
+  // who added it ("rss:<userId>"), never to other people.
+  const rssFeeds = new Map<string, [string, string]>();
   for (const c of allCriteria) {
-    c.rssFeeds.forEach((feedUrl: string) => rssFeeds.add(feedUrl));
+    c.rssFeeds.forEach((feedUrl: string) => rssFeeds.set(`${c.userId} ${feedUrl}`, [c.userId, feedUrl]));
   }
-  for (const feedUrl of rssFeeds) {
+  for (const [ownerId, feedUrl] of rssFeeds.values()) {
     try {
-      results.push(...(await fetchRssJobs(feedUrl)));
+      results.push(...(await fetchRssJobs(feedUrl, `rss:${ownerId}`)));
     } catch (err) {
       console.error(`RSS fetch failed for "${feedUrl}":`, err);
     }
@@ -226,11 +228,16 @@ function jobIdentityKey(title: string, company: string): string {
 export async function runJobSync(onlyUserId?: string): Promise<JobSyncResult> {
   const rawPostings = await collectAllPostings(onlyUserId);
   // One clean-up for every source, so no card shows raw or escaped HTML.
-  for (const raw of rawPostings) raw.rawText = cleanText(raw.rawText);
+  for (const raw of rawPostings) {
+    raw.rawText = cleanText(raw.rawText);
+    raw.applyUrl = webUrl(raw.applyUrl);
+    raw.logoUrl = webUrl(raw.logoUrl);
+  }
 
   let postingsUpserted = 0;
   const storedPostings: {
     id: string;
+    source: string;
     location: string | null;
     remote: boolean;
     analysis: JobPostingAnalysis;
@@ -278,6 +285,7 @@ export async function runJobSync(onlyUserId?: string): Promise<JobSyncResult> {
     postingsUpserted++;
     storedPostings.push({
       id: posting.id,
+      source: raw.source,
       location: raw.location,
       remote: raw.remote,
       analysis: rawPostingToAnalysis(raw),
@@ -333,7 +341,8 @@ export async function runJobSync(onlyUserId?: string): Promise<JobSyncResult> {
     // strict threshold here can hide genuinely relevant postings. Revisit
     // once matchEngine.ts scoring is improved (e.g. LLM-assisted).
     const qualifying: { id: string; match: MatchResult }[] = [];
-    for (const { id, location, remote, analysis } of storedPostings) {
+    for (const { id, source, location, remote, analysis } of storedPostings) {
+      if (source.startsWith("rss:") && source !== `rss:${user.id}`) continue;
       if (!postingAllowed({ location, remote }, user.searchCriteria)) continue;
       if (rejectedKeys.has(jobIdentityKey(analysis.title, analysis.company))) continue;
       const match = scoreMatch(analysis, profile);

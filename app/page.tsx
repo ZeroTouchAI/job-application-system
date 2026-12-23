@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Skyline from "./components/Skyline";
 import { JobLogo, LocationLine, MatchRing } from "./components/jobui";
@@ -6,75 +7,129 @@ import {
   BoltIcon,
   CheckCircleIcon,
   DocIcon,
-  LeafIcon,
   RocketIcon,
   SwipeIcon,
   TargetIcon,
 } from "./components/authicons";
 import MoreFromMakers from "./components/MoreFromMakers";
-import { BriefcaseI, BulbI } from "./components/jbicons";
+import { BellI, BriefcaseI, BulbI, ListI } from "./components/jbicons";
 
 const WHY = [
   {
-    title: "Swipe to Discover",
-    text: "Quickly browse jobs that match your skills.",
+    title: "Swipe or list",
+    text: "Swipe right for interested and left to pass, or go through the same jobs in a list.",
     Icon: SwipeIcon,
     tone: "violet",
   },
   {
-    title: "Get Ready",
-    text: "Create tailored resumes and cover letters.",
-    Icon: CheckCircleIcon,
+    title: "A match score on every job",
+    text: "Joby compares each job with your resume and puts the best matches first.",
+    Icon: TargetIcon,
+    tone: "indigo",
+  },
+  {
+    title: "A resume for each job",
+    text: "A tailored resume and cover letter in Word format, written only from your real experience.",
+    Icon: DocIcon,
     tone: "green",
   },
   {
-    title: "Apply with Confidence",
-    text: "Open the application and take the next step.",
-    Icon: RocketIcon,
+    title: "Saved answers",
+    text: "Answer the questions every form asks once, then copy them into any application.",
+    Icon: CheckCircleIcon,
     tone: "amber",
   },
   {
-    title: "Built for Canada",
-    text: "Find opportunities in the areas you choose.",
-    Icon: LeafIcon,
-    tone: "red",
+    title: "Interview prep",
+    text: "Likely questions for that job, what each one is testing, and how to answer from your own experience.",
+    Icon: BulbI,
+    tone: "violet",
+  },
+  {
+    title: "Reminders",
+    text: "A bell for jobs you saved but didn't apply for, and a ready-to-copy follow-up email after 7 days.",
+    Icon: BellI,
+    tone: "indigo",
+  },
+  {
+    title: "Skills to learn",
+    text: "See which skills a job wants that aren't on your resume, with a link to find a course.",
+    Icon: RocketIcon,
+    tone: "green",
+  },
+  {
+    title: "Track and download",
+    text: "Applied, interviews and offers in one place, plus a list of every job found that opens in Excel.",
+    Icon: ListI,
+    tone: "amber",
   },
 ];
 
 const STEPS = [
   {
-    n: "1",
-    title: "Add your resume and your areas",
-    text: "Paste your resume once, then pick the job titles and the cities you would work in.",
+    title: "Connect your free keys",
+    text: "Joby runs on your own free accounts. A Groq key is needed for the writing. An Apify token is optional and adds Indeed and LinkedIn jobs. It takes a few minutes, and Joby shows you each step.",
   },
   {
-    n: "2",
-    title: "Swipe your matches",
-    text: "Right for interested, left to pass. Every card shows pay, location and the date it was posted.",
+    title: "Add your profile and resume",
+    text: "Fill in your contact details, then upload your resume as a PDF, Word or text file.",
   },
   {
-    n: "3",
-    title: "Apply on your own terms",
-    text: "Generate a tailored resume and cover letter, open the employer's application, and mark it applied.",
+    title: "Choose your job searches",
+    text: "Pick a job title, Canada or the United States, the places you would work in, and whether you want remote jobs. You can save up to 20 searches.",
+  },
+  {
+    title: "Sort your new jobs",
+    text: "Joby searches every night, or when you click Run search now. Swipe right for interested and left to pass.",
+  },
+  {
+    title: "Apply yourself",
+    text: "Create a resume and cover letter for the job, open the employer's application beside Joby, and submit it when you're happy with it.",
+  },
+  {
+    title: "Follow up",
+    text: "Mark what you applied for. Joby reminds you to follow up and helps you get ready for the interview.",
   },
 ];
 
-const FAQ = [
+const FAQ: { q: string; a: ReactNode }[] = [
+  {
+    q: "Is Joby really free?",
+    a: "Yes. There is no paid plan and no ads. Joby runs on your own free Groq account, and Apify if you want it. Both have a free plan with limits that reset, and Joby shows how much Apify credit you have left. The code is open source too.",
+  },
+  {
+    q: "What are the keys, and why do I need them?",
+    a: "A key lets Joby use your own account at another service. Groq is the AI that reads your resume and writes your documents, so Joby needs it to match and write. Apify is optional. The API Keys page shows how to get each one, and your keys are encrypted before they are saved.",
+  },
   {
     q: "Does Joby apply for me?",
-    a: "No. Joby prepares your resume and cover letter and opens the employer's own application page. You review everything and submit it yourself.",
+    a: "No. Joby prepares your resume and cover letter and opens the employer's own application. You check everything and submit it yourself.",
   },
   {
     q: "Where do the jobs come from?",
-    a: "Company career pages (Greenhouse, Lever and Ashby) and job boards such as Indeed and LinkedIn. Only jobs in the areas you choose are shown.",
+    a: "From company career pages on Greenhouse, Lever and Ashby, and from Indeed and LinkedIn if you add an Apify token. You can also add specific companies to watch.",
+  },
+  {
+    q: "Which countries does it cover?",
+    a: "Canada and the United States. You choose the country and the cities, provinces or states for each search, and you can include remote jobs.",
+  },
+  {
+    q: "How often does it look for jobs?",
+    a: "Every night. You can also click Run search now, up to once every 30 minutes.",
   },
   {
     q: "Will Joby make things up on my resume?",
-    a: "No. Tailored documents are built only from what is in the resume you provide.",
+    a: "Joby is told to use only what is in the resume you upload, and it checks what it wrote against it. It is still AI, so read every document before you send it.",
   },
   {
-    q: "Is it only for Canada?",
-    a: "For now, yes. Joby starts with Canadian jobs and will expand later.",
+    q: "What happens to my information?",
+    a: (
+      <>
+        It is used to run your job search and is never sold. You can delete your account and everything in it from your
+        Profile page. Read the <Link href="/privacy">Privacy</Link> and <Link href="/terms">Terms</Link> pages for the
+        details, or <Link href="/contact">contact us</Link>.
+      </>
+    ),
   },
 ];
 
@@ -114,7 +169,7 @@ export default function LandingPage() {
           <p className="lp-tag">
             Swipe. Discover. <em>Apply.</em>
           </p>
-          <p className="lp-lede">Joby helps Canadian job seekers find the right job with a simple swipe.</p>
+          <p className="lp-lede">Joby finds jobs in Canada and the United States that match your resume, then helps you write the application. Free and open source.</p>
           <Link href="/register" className="lp-btn lp-btn-lg">
             Get Started Free <ArrowIcon />
           </Link>
@@ -140,9 +195,9 @@ export default function LandingPage() {
               <span className="lp-mini-ico lp-tone-green">
                 <CheckCircleIcon />
               </span>
-              Apply on Your
+              A Resume for
               <br />
-              Own Terms
+              Every Job
             </li>
           </ul>
         </div>
@@ -181,9 +236,9 @@ export default function LandingPage() {
       <section id="how" className="lp-section lp-how">
         <h2>How It Works</h2>
         <ol className="lp-steps">
-          {STEPS.map((s) => (
-            <li key={s.n}>
-              <span className="lp-step-n">{s.n}</span>
+          {STEPS.map((s, i) => (
+            <li key={s.title}>
+              <span className="lp-step-n">{i + 1}</span>
               <b>{s.title}</b>
               <p>{s.text}</p>
             </li>
@@ -207,7 +262,7 @@ export default function LandingPage() {
         </div>
         <div className="lp-docs">
           <DocIcon width={22} height={22} />
-          Every card shows pay, location, work mode and when the job was posted, so you can decide in a swipe.
+          Every job shows its location and when it was posted, plus pay and work mode when the employer lists them.
         </div>
       </section>
 
@@ -215,9 +270,16 @@ export default function LandingPage() {
       <section id="about" className="lp-section lp-about">
         <h2>About</h2>
         <p>
-          Joby is built by ZeroTouchAI for Canadian job seekers. It finds postings in the cities you pick, scores
-          them against your resume, and helps you prepare each application. You always review and submit it
-          yourself.
+          Looking for work is a job in itself. Joby, built by ZeroTouchAI, takes over the repetitive part: it searches
+          every night in the places you pick, scores each job against your resume, and prepares a resume and cover
+          letter for the ones you like. You always review and send every application yourself.
+        </p>
+        <p>
+          Joby is free and open source. Anyone can read the code, suggest a change or run their own copy from{" "}
+          <a href="https://github.com/ZeroTouchAI/job-application-system" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          .
         </p>
       </section>
 
@@ -253,13 +315,6 @@ export default function LandingPage() {
             </a>
           </span>
         </MoreFromMakers>
-        <nav aria-label="Footer">
-          <Link href="/login">Log in</Link>
-          <Link href="/register">Sign up</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
       </footer>
     </div>
   );

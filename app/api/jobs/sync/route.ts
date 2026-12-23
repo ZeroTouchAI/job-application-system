@@ -19,9 +19,14 @@ export async function POST() {
   const userId = (session?.user as { id?: string } | undefined)?.id;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const u = await db.user.findUnique({ where: { id: userId }, select: { lastSyncAt: true } });
-  const wait = u?.lastSyncAt ? COOLDOWN_MIN - Math.floor((Date.now() - u.lastSyncAt.getTime()) / 60000) : 0;
-  if (wait > 0) {
+  // Claim the run before it starts, so two clicks (or a script) can't start two.
+  const claimed = await db.user.updateMany({
+    where: { id: userId, OR: [{ lastSyncAt: null }, { lastSyncAt: { lte: new Date(Date.now() - COOLDOWN_MIN * 60000) } }] },
+    data: { lastSyncAt: new Date() },
+  });
+  if (!claimed.count) {
+    const u = await db.user.findUnique({ where: { id: userId }, select: { lastSyncAt: true } });
+    const wait = Math.max(1, COOLDOWN_MIN - Math.floor((Date.now() - (u?.lastSyncAt?.getTime() ?? 0)) / 60000));
     return NextResponse.json({ error: `Your last search just ran. You can run another in ${wait} min.` }, { status: 429 });
   }
 
@@ -32,6 +37,6 @@ export async function POST() {
     return NextResponse.json({ message: n ? `Found ${n} new job${n === 1 ? "" : "s"}.` : "Search done. No new jobs this time.", newCount: n });
   } catch (err) {
     console.error("Manual job sync failed:", err);
-    return NextResponse.json({ error: "The search failed. Try again in a few minutes." }, { status: 500 });
+    return NextResponse.json({ error: `The search failed. You can run it again in ${COOLDOWN_MIN} minutes.` }, { status: 500 });
   }
 }

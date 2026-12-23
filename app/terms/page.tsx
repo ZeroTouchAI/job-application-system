@@ -4,7 +4,7 @@ export const metadata = { title: "Terms | Joby" };
 
 export default function TermsPage() {
   return (
-    <LegalShell title="Terms" updated="November 13, 2026">
+    <LegalShell title="Terms" updated="December 22, 2026">
       <p>
         These are the plain-language terms for using Joby. They are a working draft, not legal advice.
       </p>
@@ -21,6 +21,8 @@ export default function TermsPage() {
         <li>Give accurate information. Tailored documents are built only from the resume you provide, so check them before you send them.</li>
         <li>Follow the rules of any employer or job board you apply through.</li>
         <li>Keep your sign-in details private.</li>
+        <li>Your Groq and Apify accounts are yours. Their own terms, limits and any charges are between you and them.</li>
+        <li>Don&apos;t try to break Joby, overload it, or get at other people&apos;s information.</li>
       </ul>
 
       <h2>Job listings</h2>

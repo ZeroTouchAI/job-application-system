@@ -34,7 +34,7 @@ function stripHtml(html: string): string {
 export async function fetchGreenhouseJobs(
   boardToken: string
 ): Promise<RawPosting[]> {
-  const url = `https://boards-api.greenhouse.io/v1/boards/${boardToken}/jobs?content=true`;
+  const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(boardToken)}/jobs?content=true`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
 
   if (!res.ok) {
