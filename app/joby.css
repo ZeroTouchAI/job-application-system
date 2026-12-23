@@ -136,6 +136,8 @@
 .jb-right { display: flex; flex-direction: column; gap: 16px; }
 .jb-footer { text-align: center; padding: 22px 16px 30px; font-size: 13px; color: var(--jb-muted); }
 .jb-footer a { color: var(--jb-purple); font-weight: 700; }
+/* Centred under the middle column only: right padding = resume rail (296) + gap (22) + page padding (24). */
+@media (min-width: 1181px) { .jb-footer { padding-left: 24px; padding-right: 342px; } }
 .jb-version { padding: 2px 8px; border-radius: 999px; background: var(--jb-soft); color: var(--jb-purple); font-size: 11.5px; font-weight: 700; }
 .jb-mstats, .jb-tabbar { display: none; }
 

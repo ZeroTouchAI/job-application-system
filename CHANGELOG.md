@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.15.2] - 2026-12-23
+
+### Changed
+- The dashboard footer is centred under the middle column instead of across the resume panel too.
+
 ## [0.15.1] - 2026-12-22
 ### Added
 - Set or change a password on the Profile page. People who log in with Google can add one, so both ways work. This also gives a password back to anyone whose old one was cleared by their first Google login.
