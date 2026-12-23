@@ -11,7 +11,7 @@ import {
   SwipeIcon,
   TargetIcon,
 } from "./components/authicons";
-import MoreFromMakers from "./components/MoreFromMakers";
+import { MakersFooter } from "./components/MoreFromMakers";
 import { BellI, BriefcaseI, BulbI, ListI } from "./components/jbicons";
 
 const WHY = [
@@ -307,14 +307,7 @@ export default function LandingPage() {
           <img src="/joby-leaf.svg" alt="" width={30} height={30} />
           Joby
         </span>
-        <MoreFromMakers>
-          <span>
-            Powered by{" "}
-            <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-              ZeroTouchAI.com
-            </a>
-          </span>
-        </MoreFromMakers>
+        <MakersFooter color="inherit" link="inherit" />
       </footer>
     </div>
   );

@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.15.3] - 2026-12-23
+
+### Changed
+- "More from the makers" is one line in every footer: click the arrow and the list pops up. The list is read from the shared More-from-the-makers repo, so new projects appear by themselves.
+
 ## [0.15.2] - 2026-12-23
 
 ### Changed

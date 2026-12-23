@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { InFrameContext } from "./frameContext";
-import MoreFromMakers from "./MoreFromMakers";
+import { MakersFooter } from "./MoreFromMakers";
 import GuideModal from "./GuideModal";
 import DownloadModal from "./DownloadModal";
 import FoundModal from "./FoundModal";
@@ -620,17 +620,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
         </div>
 
         <footer className="jb-footer">
-          <MoreFromMakers>
-            <span>
-              <span>
-                Powered by{" "}
-                <a href="https://zerotouchai.com" target="_blank" rel="noreferrer">
-                  ZeroTouchAI.com
-                </a>
-              </span>
-              <span className="jb-version">v{VERSION}</span>
-            </span>
-          </MoreFromMakers>
+          <MakersFooter color="inherit" link="var(--jb-purple)" />
         </footer>
       </div>
 
