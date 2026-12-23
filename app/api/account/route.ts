@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import bcrypt from "bcryptjs";
 import { authOptions } from "../../../lib/auth";
 import { db } from "../../../lib/db";
+import { checkRateLimit } from "../../../lib/rateLimit";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -23,9 +25,9 @@ export async function GET() {
 
   const user = await db.user.findUnique({
     where: { id: (session.user as { id: string }).id },
-    select: { emailDigest: true },
+    select: { emailDigest: true, passwordHash: true },
   });
-  return NextResponse.json({ account: profile, emailDigest: user?.emailDigest ?? false });
+  return NextResponse.json({ account: profile, emailDigest: user?.emailDigest ?? false, hasPassword: !!user?.passwordHash });
 }
 
 export async function PUT(req: NextRequest) {
@@ -96,6 +98,30 @@ export async function PUT(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/** Sets a password (for people who joined with Google) or changes the one they have. */
+export async function PATCH(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const id = (session.user as { id: string }).id;
+  const body = (await req.json().catch(() => null)) as { password?: unknown; current?: unknown } | null;
+  const password = typeof body?.password === "string" ? body.password : "";
+  const current = typeof body?.current === "string" ? body.current : "";
+  if (password.length < 8 || password.length > 200) {
+    return NextResponse.json({ error: "Your new password needs 8 to 200 characters." }, { status: 400 });
+  }
+  if (!(await checkRateLimit(`password:${id}`, 10, 15 * 60 * 1000)).allowed) {
+    return NextResponse.json({ error: "Too many tries. Please wait a few minutes." }, { status: 429 });
+  }
+  const user = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
+  if (user.passwordHash && !(await bcrypt.compare(current, user.passwordHash))) {
+    return NextResponse.json({ error: "Your current password isn't right." }, { status: 400 });
+  }
+  await db.user.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 10) } });
+  return NextResponse.json({ saved: true });
 }
 
 /** Deletes the account and everything Joby stored for it. */

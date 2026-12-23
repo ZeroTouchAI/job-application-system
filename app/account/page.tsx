@@ -16,6 +16,11 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [emailDigest, setEmailDigest] = useState(false);
 
+  const [hasPassword, setHasPassword] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordNote, setPasswordNote] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -26,6 +31,7 @@ export default function AccountPage() {
       .then((r) => r.json())
       .then((data) => {
         setEmailDigest(!!data.emailDigest);
+        setHasPassword(!!data.hasPassword);
         const a = data.account;
         if (!a) return;
         const parts = (a.fullName || "").split(" ").filter(Boolean);
@@ -68,6 +74,22 @@ export default function AccountPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPasswordNote("Saving...");
+    const res = await fetch("/api/account", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ current, password }),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok) return setPasswordNote(data?.error || "Couldn't save that. Please try again.");
+    setHasPassword(true);
+    setCurrent("");
+    setPassword("");
+    setPasswordNote("Password saved.");
   }
 
   async function deleteAccount() {
@@ -160,6 +182,34 @@ export default function AccountPage() {
           </>
         )}
       </div>
+
+      {!loading && (
+        <form className="jb-panel" onSubmit={savePassword}>
+          <h2 className="jb-panel-title">{hasPassword ? "Change your password" : "Set a password"}</h2>
+          <p className="jb-panel-sub">
+            {hasPassword
+              ? "Use it to log in with your email. Google login works either way."
+              : "You log in with Google. Add a password if you'd also like to log in with your email."}
+          </p>
+          <input type="hidden" name="username" autoComplete="username" value={session?.user?.email ?? ""} readOnly />
+          <div className="jb-form-grid">
+            {hasPassword && (
+              <div className="jb-field">
+                <label htmlFor="currentPassword">Current password</label>
+                <input id="currentPassword" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+              </div>
+            )}
+            <div className="jb-field">
+              <label htmlFor="newPassword">New password</label>
+              <input id="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
+            </div>
+          </div>
+          <div className="jb-actions">
+            <button className="jb-btn jb-btn-primary">Save password</button>
+            <span role="status">{passwordNote}</span>
+          </div>
+        </form>
+      )}
 
       <div className="jb-panel">
         <h2 className="jb-panel-title">Delete my account</h2>

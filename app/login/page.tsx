@@ -35,7 +35,7 @@ export default function LoginPage() {
       setError(
         result.error === "TOO_MANY"
           ? "Too many tries. Wait 15 minutes, then sign in again."
-          : "That email and password don't match. Please try again."
+          : "That email and password don't match. If you've used Google with Joby, use the Google button instead."
       );
       return;
     }

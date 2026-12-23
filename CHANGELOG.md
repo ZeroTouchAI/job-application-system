@@ -7,6 +7,12 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.15.1] - 2026-12-22
+### Added
+- Set or change a password on the Profile page. People who log in with Google can add one, so both ways work. This also gives a password back to anyone whose old one was cleared by their first Google login.
+### Changed
+- The log in page tells people who joined with Google to use the Google button.
+
 ## [0.15.0] - 2026-12-22
 ### Changed
 - Home page, How It Works, Features, About and FAQ rewritten to match what Joby does today (Canada and the United States, your own free keys, saved answers, interview prep, reminders and the rest).

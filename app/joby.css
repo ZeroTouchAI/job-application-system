@@ -493,7 +493,7 @@ body:has(.jb[data-theme="dark"]) { background: #0f0e26; }
 .jb-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
 .jb-form-grid .full { grid-column: 1 / -1; }
 .jb-field label, .jb-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--jb-ink); }
-.jb-field input[type="text"], .jb-field input[type="tel"], .jb-field input[type="email"], .jb-field textarea {
+.jb-field input[type="text"], .jb-field input[type="tel"], .jb-field input[type="email"], .jb-field input[type="password"], .jb-field textarea {
   width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--jb-line);
   background: var(--jb-field); color: var(--jb-ink); font: inherit; font-size: 14px; box-sizing: border-box;
 }
