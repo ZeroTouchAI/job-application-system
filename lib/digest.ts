@@ -12,7 +12,7 @@ export async function sendMorningDigests(): Promise<number> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return 0;
-  const appUrl = process.env.APP_URL || "https://job-application-system-wine.vercel.app";
+  const appUrl = process.env.APP_URL || "https://myjoby.vercel.app";
 
   const users = await db.user.findMany({
     where: { emailDigest: true },

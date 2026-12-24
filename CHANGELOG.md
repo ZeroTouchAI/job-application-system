@@ -7,6 +7,11 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.16.3] - 2026-12-23
+
+### Changed
+- New address: myjoby.vercel.app. The old address still works. The GitHub project is now My-Joby.
+
 ## [0.16.2] - 2026-12-23
 
 ### Changed

@@ -186,7 +186,7 @@ export default function AboutPage() {
                 ZeroTouchAI
               </a>
               . It is open source: anyone can read the code, suggest a change or run their own copy from{" "}
-              <a href="https://github.com/ZeroTouchAI/job-application-system" target="_blank" rel="noreferrer">
+              <a href="https://github.com/ZeroTouchAI/My-Joby" target="_blank" rel="noreferrer">
                 GitHub
               </a>
               .

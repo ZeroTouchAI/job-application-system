@@ -10,8 +10,8 @@ export default function ContactPage() {
       <h2>Report a problem or ask for a change</h2>
       <p>
         Open an issue on GitHub:{" "}
-        <a href="https://github.com/ZeroTouchAI/job-application-system/issues" target="_blank" rel="noreferrer">
-          github.com/ZeroTouchAI/job-application-system/issues
+        <a href="https://github.com/ZeroTouchAI/My-Joby/issues" target="_blank" rel="noreferrer">
+          github.com/ZeroTouchAI/My-Joby/issues
         </a>
         . Please do not include passwords or personal details in a public issue.
       </p>
