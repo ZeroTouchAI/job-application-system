@@ -6,7 +6,7 @@ type CardSource = Parameters<typeof toDeckCard>[0];
 
 /**
  * The one card shape every page uses (swipe deck, list view): the deck card
- * plus pay, logo, work mode, posted date, the date Joby added it, and the
+ * plus pay, logo, work mode, posted date, the date MyJoby added it, and the
  * posting link. Keeping both views on this shape keeps them in step.
  */
 export function richCard(app: CardSource) {

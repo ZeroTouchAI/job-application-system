@@ -14,9 +14,9 @@ export default function LegalShell({
   return (
     <div className="lg">
       <header className="lg-top">
-        <Link href="/" className="lg-brand" aria-label="Joby home">
+        <Link href="/" className="lg-brand" aria-label="MyJoby home">
           <img src="/joby-leaf.svg" alt="" width={36} height={36} />
-          <span>Joby</span>
+          <span>MyJoby</span>
         </Link>
         <Link href="/" className="lg-back">
           &larr; Back to home

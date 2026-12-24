@@ -7,7 +7,7 @@ import { Dots } from "../components/materials";
 type Hints = { groq: string | null; apify: string | null };
 
 /**
- * Joby is free because each person uses their own free accounts:
+ * MyJoby is free because each person uses their own free accounts:
  * Groq writes the resumes, Apify (optional) adds Indeed and LinkedIn jobs.
  */
 export default function KeysPanel() {
@@ -104,7 +104,7 @@ export default function KeysPanel() {
           [
             <>Open <a className="jb-link" href={GROQ_SIGNUP} target="_blank" rel="noreferrer">console.groq.com/keys</a> (opens in a new tab).</>,
             <>Sign in or sign up. &ldquo;Continue with Google&rdquo; is the quickest.</>,
-            <>Click <b>Create API Key</b>, type the name <b>Joby</b>, then click <b>Submit</b>.</>,
+            <>Click <b>Create API Key</b>, type the name <b>MyJoby</b>, then click <b>Submit</b>.</>,
             <>Click the copy button next to the key. It starts with <code>gsk_</code> and is only shown once.</>,
             <>Paste it in the box below and click <b>Save</b>.</>,
           ],
@@ -114,11 +114,11 @@ export default function KeysPanel() {
         {row(
           "apify",
           "Apify token (optional: adds Indeed and LinkedIn jobs)",
-          "Apify's free plan includes $5 of credit a month, which covers Joby's nightly search. Indeed and LinkedIn don't allow scraping in their terms, so this is your choice.",
+          "Apify's free plan includes $5 of credit a month, which covers MyJoby's nightly search. Indeed and LinkedIn don't allow scraping in their terms, so this is your choice.",
           [
             <>Create a free account at <a className="jb-link" href={APIFY_SIGNUP} target="_blank" rel="noreferrer">apify.com</a> (no credit card needed).</>,
             <>In the Apify Console, click <b>Settings</b> at the bottom of the left menu, then the <b>API &amp; Integrations</b> tab.</>,
-            <>Copy your <b>Personal API token</b> (or click <b>+ Create new token</b> and name it <b>Joby</b>). It starts with <code>apify_api_</code>.</>,
+            <>Copy your <b>Personal API token</b> (or click <b>+ Create new token</b> and name it <b>MyJoby</b>). It starts with <code>apify_api_</code>.</>,
             <>Paste it in the box below and click <b>Save</b>.</>,
           ],
           apify,

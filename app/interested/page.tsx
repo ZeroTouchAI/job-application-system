@@ -115,7 +115,7 @@ export default function InterestedPage() {
         <h1>Interested Jobs</h1>
         <p>
           These are the jobs you&apos;re interested in. Generate your documents, finish the
-          application on the employer&apos;s page, then mark it applied and it moves to Applied. Joby never
+          application on the employer&apos;s page, then mark it applied and it moves to Applied. MyJoby never
           submits for you.
         </p>
         </div>

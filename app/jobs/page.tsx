@@ -145,7 +145,7 @@ export default function JobSearchSettingsPage() {
       return;
     }
     if (finalAreas.length === 0 && !includeRemote) {
-      setError("Add at least one area, or turn on remote roles. Joby only shows jobs in the areas you pick.");
+      setError("Add at least one area, or turn on remote roles. MyJoby only shows jobs in the areas you pick.");
       return;
     }
 
@@ -195,7 +195,7 @@ export default function JobSearchSettingsPage() {
       <div className="jb-page-head">
         <h1>Add/Edit Jobs</h1>
         <p>
-          Each search is a job title plus the areas you want it in. Joby only shows jobs inside those areas.
+          Each search is a job title plus the areas you want it in. MyJoby only shows jobs inside those areas.
           Remote jobs appear only if you switch remote on. Your searches are in the left sidebar: tap Edit to change one,
           or the red &times; to delete it.
         </p>

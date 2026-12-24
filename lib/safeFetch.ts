@@ -42,7 +42,7 @@ export async function fetchPublicText(address: string, redirects = 3): Promise<s
   const answer = await new Promise<{ next?: string; text?: string }>((resolve, reject) => {
     const req = (url.protocol === "https:" ? https : http).get(
       url,
-      { agent: false, lookup: publicLookup, signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Joby/1.0", Accept: "application/rss+xml, application/xml, text/xml, */*" } },
+      { agent: false, lookup: publicLookup, signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "MyJoby/1.0", Accept: "application/rss+xml, application/xml, text/xml, */*" } },
       (res) => {
         const status = res.statusCode ?? 0;
         if (status >= 300 && status < 400 && res.headers.location) {

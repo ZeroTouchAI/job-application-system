@@ -148,7 +148,7 @@ function toPosting(item: Item): (RawPosting & PostingExtras) | null {
 
 /**
  * Indeed + LinkedIn through Apify, paid for by each user's OWN Apify account
- * (added on their Profile page). Joby never runs Apify on the owner's token.
+ * (added on their Profile page). MyJoby never runs Apify on the owner's token.
  * Users without a token still get every free source. Postings are shared,
  * so one user's paid results can also match other users' searches.
  */

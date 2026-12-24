@@ -135,7 +135,7 @@ export default function AnswersPage() {
         <h1>Saved Answers</h1>
         <p>
           Application forms keep asking the same things. Answer them once here, then copy your answer into any
-          application. Joby never fills or submits a form for you.
+          application. MyJoby never fills or submits a form for you.
         </p>
       </div>
 

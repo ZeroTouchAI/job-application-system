@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { db } from "./db";
 
 /**
- * Each user's own Groq and Apify keys. Joby is public and free: it never
+ * Each user's own Groq and Apify keys. MyJoby is public and free: it never
  * uses the owner's keys for anyone. Keys are stored encrypted (AES-256-GCM)
  * with a key derived from NEXTAUTH_SECRET, so a database dump alone can't
  * reveal them.

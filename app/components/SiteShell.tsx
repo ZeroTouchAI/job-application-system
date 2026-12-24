@@ -12,9 +12,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="lp">
       <header className="lp-nav">
-        <Link href="/" className="lp-logo" aria-label="Joby home">
+        <Link href="/" className="lp-logo" aria-label="MyJoby home">
           <img src="/joby-leaf.svg" alt="" width={44} height={44} />
-          <span>Joby</span>
+          <span>MyJoby</span>
         </Link>
         <nav className="lp-links" aria-label="Main">
           <Link href="/#how">How It Works</Link>
@@ -37,7 +37,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <footer className="lp-foot">
         <span className="lp-foot-brand">
           <img src="/joby-leaf.svg" alt="" width={30} height={30} />
-          Joby
+          MyJoby
         </span>
         <MakersFooter color="inherit" link="inherit" />
       </footer>

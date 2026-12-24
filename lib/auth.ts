@@ -67,7 +67,7 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
-    // Google sign-in, on once Joby's own Google OAuth client is set
+    // Google sign-in, on once MyJoby's own Google OAuth client is set
     // (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET on Vercel).
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
@@ -79,7 +79,7 @@ export const authOptions: NextAuthOptions = {
       : []),
   ],
   callbacks: {
-    // First Google sign-in creates the Joby account; same email = same account.
+    // First Google sign-in creates the MyJoby account; same email = same account.
     async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return true;
       const email = user.email?.trim().toLowerCase();

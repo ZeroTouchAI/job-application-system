@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// iPhone home-screen icon: the purple Joby leaf on white.
+// iPhone home-screen icon: the purple MyJoby leaf on white.
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 

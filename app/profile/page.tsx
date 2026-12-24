@@ -61,7 +61,7 @@ export default function ResumePage() {
       <div className="jb-page-head">
         <h1>Your resume</h1>
         <p>
-          Upload your resume as a PDF or Word file. Joby only uses what is written in it, and writes each tailored
+          Upload your resume as a PDF or Word file. MyJoby only uses what is written in it, and writes each tailored
           resume from it. Your name, phone, email and address come from your Profile.
         </p>
       </div>
@@ -120,7 +120,7 @@ export default function ResumePage() {
               <pre>{current.resumeText}</pre>
             </details>
           ) : (
-            <p className="jb-muted">The full text wasn&apos;t kept for this resume. Joby keeps it from your next upload.</p>
+            <p className="jb-muted">The full text wasn&apos;t kept for this resume. MyJoby keeps it from your next upload.</p>
           )}
         </div>
       ) : (

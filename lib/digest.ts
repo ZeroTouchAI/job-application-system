@@ -3,7 +3,7 @@ import { db } from "./db";
 /**
  * Morning email after the nightly search: new matches, saved jobs waiting
  * to be applied for, and applications due a follow-up. Sent through Resend
- * (free: 3,000 emails a month) from Joby's own account. Off until
+ * (free: 3,000 emails a month) from MyJoby's own account. Off until
  * RESEND_API_KEY and EMAIL_FROM are set. Goes to the email on the user's Profile (their contact email), else their
  * login email. Only goes to users who ticked
  * "Email me a morning summary" on their Profile page.
@@ -38,8 +38,8 @@ export async function sendMorningDigests(): Promise<number> {
 
     const name = u.profile?.fullName?.split(" ")[0]?.replace(/[<>&"]/g, "");
     const html = `<p>Good morning${name ? ` ${name}` : ""},</p><ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul>
-<p><a href="${appUrl}/dashboard">Open Joby</a></p>
-<p style="color:#888;font-size:12px">You get this because you turned on the morning summary. Turn it off on your Profile page in Joby.</p>`;
+<p><a href="${appUrl}/dashboard">Open MyJoby</a></p>
+<p style="color:#888;font-size:12px">You get this because you turned on the morning summary. Turn it off on your Profile page in MyJoby.</p>`;
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",

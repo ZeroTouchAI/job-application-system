@@ -21,7 +21,7 @@ const nextConfig = {
     NEXT_PUBLIC_APP_VERSION: require("./package.json").version,
   },
   poweredByHeader: false,
-  images: { unoptimized: true }, // Joby doesn't use the image optimizer: keep it off
+  images: { unoptimized: true }, // MyJoby doesn't use the image optimizer: keep it off
   headers: async () => [
     {
       source: "/:path*",

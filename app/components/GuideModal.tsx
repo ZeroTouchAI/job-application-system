@@ -3,20 +3,20 @@
 import Link from "next/link";
 import { APIFY_SIGNUP, GROQ_SIGNUP } from "../../lib/affiliates";
 
-/** "How Joby works", plus a nudge to connect keys when Groq isn't set up yet. */
+/** "How MyJoby works", plus a nudge to connect keys when Groq isn't set up yet. */
 export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean; onClose: () => void }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card jb-guide jb-prep" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{needsKeys ? "Connect your free keys to get started" : "How Joby works"}</h2>
+          <h2>{needsKeys ? "Connect your free keys to get started" : "How MyJoby works"}</h2>
           <button className="modal-close-btn" onClick={onClose} aria-label="Close">
             &times;
           </button>
         </div>
         {needsKeys && (
           <p className="jb-guide-warn">
-            Joby is free because it runs on your own free accounts. Until you add a Groq key, Joby can&apos;t read
+            MyJoby is free because it runs on your own free accounts. Until you add a Groq key, MyJoby can&apos;t read
             your resume or write resumes and cover letters. It takes about 2 minutes, and the API Keys page shows
             every step.
           </p>
@@ -39,7 +39,7 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
           </li>
           <li>
             <b>Upload your resume</b> (<Link href="/profile" onClick={onClose}>Add/Edit Resume</Link>) as a PDF, Word or
-            text file. Joby only uses what&apos;s in it and never invents experience.
+            text file. MyJoby only uses what&apos;s in it and never invents experience.
           </li>
           <li>
             <b>Add your job searches</b> (<Link href="/jobs" onClick={onClose}>Add/Edit Jobs</Link>): a job title,
@@ -51,7 +51,7 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
         <h3 className="jb-guide-h">2. Every day</h3>
         <ol className="jb-guide-steps">
           <li>
-            <b>Joby searches every night.</b> The countdown at the top shows when the next search runs. Want new jobs
+            <b>MyJoby searches every night.</b> The countdown at the top shows when the next search runs. Want new jobs
             now? Click <b>Run search now</b> (once every 30 minutes).
           </li>
           <li>
@@ -69,11 +69,11 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
         <ol className="jb-guide-steps">
           <li>
             On <Link href="/interested" onClick={onClose}>Interested</Link>, click <b>Generate Resume</b> or{" "}
-            <b>Generate Resume + Cover Letter</b>. Joby writes them for that job from your resume, and you download
+            <b>Generate Resume + Cover Letter</b>. MyJoby writes them for that job from your resume, and you download
             them as Word files.
           </li>
           <li>
-            Click <b>Open Application</b>. On a computer it opens beside Joby so you can work side by side. Upload
+            Click <b>Open Application</b>. On a computer it opens beside MyJoby so you can work side by side. Upload
             your new resume there.
           </li>
           <li>
@@ -86,7 +86,7 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
             to copy them in.
           </li>
           <li>
-            Click <b>Mark as Applied</b> when you&apos;ve submitted. Joby never applies for you.
+            Click <b>Mark as Applied</b> when you&apos;ve submitted. MyJoby never applies for you.
           </li>
           <li>
             Each job lists skills it wants that aren&apos;t on your resume. Click <b>Learn</b> on one to find a course.
@@ -100,7 +100,7 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
             <b>Got an offer</b>. Use <b>Interview prep</b> for likely questions and how to answer them.
           </li>
           <li>
-            After 7 days with no reply, Joby offers a ready-to-copy <b>follow-up email</b>.
+            After 7 days with no reply, MyJoby offers a ready-to-copy <b>follow-up email</b>.
           </li>
           <li>
             The <b>bell</b> at the top right reminds you about jobs you haven&apos;t applied for, applications with no

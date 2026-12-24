@@ -40,7 +40,7 @@ function ago(iso: string): string {
   return `${Math.round(days / 30)} months ago`;
 }
 
-/** Posted date from the employer (when known) and the date Joby added it. */
+/** Posted date from the employer (when known) and the date MyJoby added it. */
 export function PostedLines({ card, savedAt }: { card: Pick<InfoCard, "postedAt" | "postedExact" | "addedAt">; savedAt?: string }) {
   const exact = card.postedExact !== false;
   return (
@@ -48,7 +48,7 @@ export function PostedLines({ card, savedAt }: { card: Pick<InfoCard, "postedAt"
       <span>
         {exact ? `Posted ${fmtDate(card.postedAt)} (${ago(card.postedAt)})` : "Posted date not listed"}
       </span>
-      {card.addedAt && <span>Added to Joby {fmtDate(card.addedAt)}</span>}
+      {card.addedAt && <span>Added to MyJoby {fmtDate(card.addedAt)}</span>}
       {savedAt && <span>You saved it {fmtDate(savedAt)} ({ago(savedAt)})</span>}
     </div>
   );

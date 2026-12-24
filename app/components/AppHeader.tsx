@@ -66,9 +66,9 @@ export default function AppHeader(_props: AppHeaderProps) {
       <div className="container app-header-inner">
         <Link href="/dashboard" className="app-logo-block-wrap">
           <span className="app-logo-icon">
-            <img src="/joby-logo.png" alt="Joby" width={24} height={24} />
+            <img src="/joby-logo.png" alt="MyJoby" width={24} height={24} />
           </span>
-          <span className="app-logo-block">Joby</span>
+          <span className="app-logo-block">MyJoby</span>
         </Link>
 
         <nav className="app-nav-links">

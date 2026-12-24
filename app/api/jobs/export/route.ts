@@ -11,7 +11,7 @@ const cell = (v: unknown) => {
 };
 
 /**
- * Every job Joby found for the user between ?from and ?to (ISO times,
+ * Every job MyJoby found for the user between ?from and ?to (ISO times,
  * worked out in the user's own timezone by the browser), as a CSV that
  * opens in Excel. For EI reports and recruiters.
  */
@@ -50,7 +50,7 @@ export async function GET(req: Request) {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="joby-jobs.csv"`,
+      "Content-Disposition": `attachment; filename="myjoby-jobs.csv"`,
     },
   });
 }

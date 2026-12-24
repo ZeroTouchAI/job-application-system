@@ -23,7 +23,7 @@ const WHY = [
   },
   {
     title: "A match score on every job",
-    text: "Joby compares each job with your resume and puts the best matches first.",
+    text: "MyJoby compares each job with your resume and puts the best matches first.",
     Icon: TargetIcon,
     tone: "indigo",
   },
@@ -71,19 +71,19 @@ const WHY = [
   },
   {
     title: "Every night, or right now",
-    text: "Joby looks for new jobs every night. Can't wait? Run a search yourself, up to once every 30 minutes.",
+    text: "MyJoby looks for new jobs every night. Can't wait? Run a search yourself, up to once every 30 minutes.",
     Icon: SearchI,
     tone: "indigo",
   },
   {
     title: "Companies you want",
-    text: "Name companies that hire through Greenhouse or Lever, or add a job feed, and Joby checks them too.",
+    text: "Name companies that hire through Greenhouse or Lever, or add a job feed, and MyJoby checks them too.",
     Icon: BriefcaseI,
     tone: "green",
   },
   {
     title: "Apply side by side",
-    text: "On a computer, the employer's form opens beside Joby, so your resume and answers are right there.",
+    text: "On a computer, the employer's form opens beside MyJoby, so your resume and answers are right there.",
     Icon: FileI,
     tone: "amber",
   },
@@ -116,7 +116,7 @@ const WHY = [
 const STEPS = [
   {
     title: "Connect your free keys",
-    text: "Joby runs on your own free accounts. A Groq key is needed for the writing. An Apify token is optional and adds Indeed and LinkedIn jobs. It takes a few minutes, and Joby shows you each step.",
+    text: "MyJoby runs on your own free accounts. A Groq key is needed for the writing. An Apify token is optional and adds Indeed and LinkedIn jobs. It takes a few minutes, and MyJoby shows you each step.",
   },
   {
     title: "Add your profile and resume",
@@ -128,15 +128,15 @@ const STEPS = [
   },
   {
     title: "Sort your new jobs",
-    text: "Joby searches every night, or when you click Run search now. Swipe right for interested and left to pass.",
+    text: "MyJoby searches every night, or when you click Run search now. Swipe right for interested and left to pass.",
   },
   {
     title: "Apply yourself",
-    text: "Create a resume and cover letter for the job, open the employer's application beside Joby, and submit it when you're happy with it.",
+    text: "Create a resume and cover letter for the job, open the employer's application beside MyJoby, and submit it when you're happy with it.",
   },
   {
     title: "Follow up",
-    text: "Mark what you applied for. Joby reminds you to follow up and helps you get ready for the interview.",
+    text: "Mark what you applied for. MyJoby reminds you to follow up and helps you get ready for the interview.",
   },
 ];
 
@@ -154,7 +154,7 @@ export default function LandingPage() {
           <p className="lp-tag">
             Swipe. Discover. <em>Apply.</em>
           </p>
-          <p className="lp-lede">Joby finds jobs in Canada and the United States that match your resume, then helps you write the application. Free and open source.</p>
+          <p className="lp-lede">MyJoby finds jobs in Canada and the United States that match your resume, then helps you write the application. Free and open source.</p>
           <Link href="/register" className="lp-btn lp-btn-lg">
             Get Started Free <ArrowIcon />
           </Link>
@@ -231,9 +231,9 @@ export default function LandingPage() {
         </ol>
       </section>
 
-      {/* ---------- Why Joby ---------- */}
+      {/* ---------- Why MyJoby ---------- */}
       <section id="features" className="lp-section lp-why">
-        <h2>Why Joby?</h2>
+        <h2>Why MyJoby?</h2>
         <div className="lp-why-grid">
           {WHY.map(({ title, text, Icon, tone }) => (
             <div className="lp-why-item" key={title}>

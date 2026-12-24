@@ -124,7 +124,7 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ saved: true });
 }
 
-/** Deletes the account and everything Joby stored for it. */
+/** Deletes the account and everything MyJoby stored for it. */
 export async function DELETE() {
   const session = await getServerSession(authOptions);
   if (!session?.user) {

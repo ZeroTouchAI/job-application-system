@@ -16,9 +16,9 @@ export default function AuthShell({
     <div className="au">
       <Skyline className="au-skyline" />
       <div className="au-inner">
-        <Link href="/" className="au-brand" aria-label="Joby home">
+        <Link href="/" className="au-brand" aria-label="MyJoby home">
           <img src="/joby-leaf.svg" alt="" width={84} height={84} />
-          <span>Joby</span>
+          <span>MyJoby</span>
         </Link>
         <h1>{title}</h1>
         <p className="au-sub">{subtitle}</p>
@@ -27,7 +27,7 @@ export default function AuthShell({
       <footer className="au-foot">
         <span className="au-foot-brand">
           <img src="/joby-leaf.svg" alt="" width={26} height={26} />
-          Joby
+          MyJoby
         </span>
         <small className="au-legal">
           <Link href="/privacy">Privacy</Link> &middot; <Link href="/terms">Terms</Link> &middot;{" "}

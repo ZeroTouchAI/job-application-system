@@ -104,7 +104,7 @@ export default function AccountPage() {
       <div className="jb-page-head">
         <h1>Your Profile</h1>
         <p>
-          These details go at the top of every resume and cover letter Joby writes, so employers can reach you.
+          These details go at the top of every resume and cover letter MyJoby writes, so employers can reach you.
           All fields are required. This is separate from the account you log in with
           {session?.user?.email ? <> ({session.user.email})</> : null}.
         </p>

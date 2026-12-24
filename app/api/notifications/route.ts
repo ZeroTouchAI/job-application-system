@@ -31,7 +31,7 @@ export async function GET() {
   ]);
 
   const items: { key: string; text: string; href: string; tone: string }[] = [];
-  if (!user?.groqApiKey) items.push({ key: "setup-groq", text: "Connect your free Groq key so Joby can write your resumes.", href: "/keys", tone: "warn" });
+  if (!user?.groqApiKey) items.push({ key: "setup-groq", text: "Connect your free Groq key so MyJoby can write your resumes.", href: "/keys", tone: "warn" });
   const p = user?.profile;
   if (!p || !p.fullName || !p.phone || !p.email || !p.address || !p.location || !p.linkedinUrl)
     items.push({ key: "setup-profile", text: "Finish your Profile: it goes at the top of every resume.", href: "/account", tone: "warn" });

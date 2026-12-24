@@ -14,15 +14,15 @@ const display = Fraunces({
   display: "swap",
 });
 
-const title = "Joby: find your next job, free";
+const title = "MyJoby: find your next job, free";
 const description =
-  "Joby finds jobs in Canada and the United States that match your resume, then helps you write the resume, cover letter and follow-up. Free and open source.";
+  "MyJoby finds jobs in Canada and the United States that match your resume, then helps you write the resume, cover letter and follow-up. Free and open source.";
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://myjoby.vercel.app"),
   title,
   description,
-  openGraph: { title, description, siteName: "Joby", type: "website" },
+  openGraph: { title, description, siteName: "MyJoby", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -1,4 +1,4 @@
-# Joby: Running Notes
+# MyJoby: Running Notes
 
 Everything we decide or build gets logged here (newest at the bottom).
 

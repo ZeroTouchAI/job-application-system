@@ -42,10 +42,10 @@ On small screens the rails collapse into bottom sheets and the stage is full scr
 ## Prompt for an AI designer (copy and paste)
 
 ```
-You are a senior product designer. Design a distinctive, polished dashboard for "Joby", a Tinder-style job-search app for Canadian job seekers. Do not use a generic SaaS-template look.
+You are a senior product designer. Design a distinctive, polished dashboard for "MyJoby", a Tinder-style job-search app for Canadian job seekers. Do not use a generic SaaS-template look.
 
 PRODUCT
-Users upload a resume and pick the jobs they want. Joby finds matching jobs, and the user swipes: right = Interested, left = Pass, up = Top pick. For Interested jobs the user can generate a tailored resume and cover letter, open the employer's application page, and mark the job Applied. Joby never submits applications for the user.
+Users upload a resume and pick the jobs they want. MyJoby finds matching jobs, and the user swipes: right = Interested, left = Pass, up = Top pick. For Interested jobs the user can generate a tailored resume and cover letter, open the employer's application page, and mark the job Applied. MyJoby never submits applications for the user.
 
 PAGES TO DESIGN (all share the same frame)
 1. Dashboard (home): a large swipe card stage.

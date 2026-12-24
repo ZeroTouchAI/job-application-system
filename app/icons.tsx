@@ -139,7 +139,7 @@ export const MapPinIcon = (props: SVGProps<SVGSVGElement>) => (
 );
 
 /**
- * Compound Joby logo mark: a magnifying glass (searching for jobs)
+ * Compound MyJoby logo mark: a magnifying glass (searching for jobs)
  * layered with a simplified person-in-a-tie silhouette (the job
  * seeker/professional). Single-color, stroke-based to match the rest
  * of the icon set.

@@ -24,7 +24,7 @@ export const STANDARD_ANSWERS: AnswerDef[] = [
   { key: "commute", label: "Commute and transportation", placeholder: "e.g. I have a car and can commute across the GTA" },
   { key: "shift_availability", label: "Shift availability (days, nights, weekends, overtime)", placeholder: "e.g. Any shift, overtime available" },
   { key: "years_experience", label: "Years of experience in this field", placeholder: "e.g. 6 years" },
-  { key: "referral_source", label: "How did you hear about this job?", placeholder: "e.g. Joby" },
+  { key: "referral_source", label: "How did you hear about this job?", placeholder: "e.g. MyJoby" },
   { key: "references", label: "Can you provide references?", placeholder: "e.g. Yes, on request" },
   { key: "languages", label: "Languages you speak", placeholder: "e.g. English (fluent)" },
 ];

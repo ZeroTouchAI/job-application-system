@@ -56,7 +56,7 @@ export function Dots() {
 
 /**
  * Opens the employer's application in a window on the right half of the
- * screen, so it sits side by side with Joby. Falls back to a normal new tab
+ * screen, so it sits side by side with MyJoby. Falls back to a normal new tab
  * on phones or if pop-ups are blocked.
  */
 export function openApplication(url: string, e?: { preventDefault(): void }) {

@@ -1,16 +1,21 @@
 # Changelog
 
-Every change to Joby bumps the version in `package.json` and adds an entry here.
+Every change to MyJoby bumps the version in `package.json` and adds an entry here.
 The version shows in the app footer. A CI check (`.github/workflows/version-check.yml`)
 fails a pull request that doesn't bump it.
 
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.17.0] - 2026-12-23
+
+### Changed
+- Joby is now called MyJoby, everywhere: the app, the website, the GitHub project and the web address.
+
 ## [0.16.3] - 2026-12-23
 
 ### Changed
-- New address: myjoby.vercel.app. The old address still works. The GitHub project is now My-Joby.
+- New address: myjoby.vercel.app. The old address still works. The GitHub project was renamed too.
 
 ## [0.16.2] - 2026-12-23
 

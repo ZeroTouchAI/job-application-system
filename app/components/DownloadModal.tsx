@@ -12,7 +12,7 @@ const PRESETS: [string, number][] = [
   ["All time", -1],
 ];
 
-/** Pick a date range, then download every job Joby found in it as a CSV for Excel. */
+/** Pick a date range, then download every job MyJoby found in it as a CSV for Excel. */
 export default function DownloadModal({ onClose }: { onClose: () => void }) {
   const today = new Date();
   const monthAgo = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
@@ -38,7 +38,7 @@ export default function DownloadModal({ onClose }: { onClose: () => void }) {
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = `joby-jobs-${from}-to-${to}.csv`;
+      a.download = `myjoby-jobs-${from}-to-${to}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       onClose();
@@ -59,7 +59,7 @@ export default function DownloadModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p className="jb-dl-lead">
-          Every job Joby found for you in these dates: date found, title, company, location, work mode, date posted
+          Every job MyJoby found for you in these dates: date found, title, company, location, work mode, date posted
           and link. Opens in Excel or Google Sheets, ready for EI reports and recruiters.
         </p>
         <div className="jb-dl-chips">

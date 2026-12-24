@@ -15,7 +15,7 @@ model User {
   googleAt      DateTime?
   createdAt     DateTime  @default(now())
 
-  /// The user's own keys, encrypted (lib/userKeys.ts). Joby never uses the owner's.
+  /// The user's own keys, encrypted (lib/userKeys.ts). MyJoby never uses the owner's.
   /// Morning summary email (lib/digest.ts). Opt-in.
   emailDigest   Boolean   @default(false)
 

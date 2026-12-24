@@ -23,7 +23,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           # Decrypts each user's own Apify token (lib/userKeys.ts). Same value as on Vercel.
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
-          # Morning email (optional): Resend key and sender, e.g. "Joby <hello@yourdomain>".
+          # Morning email (optional): Resend key and sender, e.g. "MyJoby <hello@yourdomain>".
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           APP_URL: ${{ vars.APP_URL }}

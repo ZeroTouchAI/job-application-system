@@ -398,8 +398,8 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             <img src="/joby-logo.png" alt="" width={32} height={32} />
           </span>
           <span className="jb-brand-name">
-            Joby
-            <small className="jb-brand-sub">job application system</small>
+            MyJoby
+            <small className="jb-brand-sub">free job search helper</small>
           </span>
         </Link>
 

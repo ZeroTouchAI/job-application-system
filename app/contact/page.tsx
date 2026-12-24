@@ -1,17 +1,17 @@
 import LegalShell from "../components/LegalShell";
 
-export const metadata = { title: "Contact | Joby" };
+export const metadata = { title: "Contact | MyJoby" };
 
 export default function ContactPage() {
   return (
     <LegalShell title="Contact">
-      <p>Joby is built by ZeroTouchAI.</p>
+      <p>MyJoby is built by ZeroTouchAI.</p>
 
       <h2>Report a problem or ask for a change</h2>
       <p>
         Open an issue on GitHub:{" "}
-        <a href="https://github.com/ZeroTouchAI/My-Joby/issues" target="_blank" rel="noreferrer">
-          github.com/ZeroTouchAI/My-Joby/issues
+        <a href="https://github.com/ZeroTouchAI/MyJoby/issues" target="_blank" rel="noreferrer">
+          github.com/ZeroTouchAI/MyJoby/issues
         </a>
         . Please do not include passwords or personal details in a public issue.
       </p>
@@ -24,7 +24,7 @@ export default function ContactPage() {
 
       <h2>Delete your account</h2>
       <p>
-        Open your Profile page in Joby and choose <b>Delete my account</b> at the bottom. Everything stored with it is
+        Open your Profile page in MyJoby and choose <b>Delete my account</b> at the bottom. Everything stored with it is
         removed right away.
       </p>
 

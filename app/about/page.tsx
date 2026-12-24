@@ -6,8 +6,8 @@ import { CheckCircleIcon, DocIcon, LockIcon, SwipeIcon } from "../components/aut
 import { CheckI, XI } from "../components/jbicons";
 
 export const metadata = {
-  title: "About | Joby",
-  description: "Why Joby exists, what it does for you, how the match score works, where the jobs come from and why it is free.",
+  title: "About | MyJoby",
+  description: "Why MyJoby exists, what it does for you, how the match score works, where the jobs come from and why it is free.",
 };
 
 const JOBY_DOES = [
@@ -29,13 +29,13 @@ const YOU_DO = [
 const PROMISES = [
   {
     title: "It never applies for you",
-    text: "Nothing is sent to an employer by Joby. You see every application, and you press submit.",
+    text: "Nothing is sent to an employer by MyJoby. You see every application, and you press submit.",
     Icon: SwipeIcon,
     tone: "violet",
   },
   {
     title: "It works from your real experience",
-    text: "Joby writes from the resume you upload, then checks what it wrote against it. It is still AI, so give everything a read.",
+    text: "MyJoby writes from the resume you upload, then checks what it wrote against it. It is still AI, so give everything a read.",
     Icon: DocIcon,
     tone: "indigo",
   },
@@ -61,10 +61,10 @@ export default function AboutPage() {
           <h1>
             Looking for work is a job in itself.
             <br />
-            <em>Joby takes the boring half.</em>
+            <em>MyJoby takes the boring half.</em>
           </h1>
           <p>
-            Joby finds jobs that fit you, helps you write each application and keeps track of what happens next. You
+            MyJoby finds jobs that fit you, helps you write each application and keeps track of what happens next. You
             stay in charge of every one.
           </p>
           <Skyline className="lp-top-skyline" />
@@ -83,13 +83,13 @@ export default function AboutPage() {
               already be working, or worrying about money.
             </p>
             <p>
-              Joby does that repeated work for you. It searches while you sleep, sorts what it finds, and gets the
+              MyJoby does that repeated work for you. It searches while you sleep, sorts what it finds, and gets the
               paperwork ready, so your time goes to the jobs you actually want.
             </p>
           </div>
           <div className="ab-split">
             <div className="ab-list">
-              <h3>What Joby does</h3>
+              <h3>What MyJoby does</h3>
               <ul>
                 {JOBY_DOES.map((t) => (
                   <li key={t}>
@@ -132,11 +132,11 @@ export default function AboutPage() {
           <div className="ab-text">
             <h2>How the match score works</h2>
             <p>
-              Joby picks out the skills and requirements in a job post and looks for each one in your resume. The score is
+              MyJoby picks out the skills and requirements in a job post and looks for each one in your resume. The score is
               the share it finds, so a job that asks for five things you can show four of scores about 80.
             </p>
             <p>
-              What&apos;s missing isn&apos;t hidden. Joby lists it, with a link to find a course, so you can decide if the
+              What&apos;s missing isn&apos;t hidden. MyJoby lists it, with a link to find a course, so you can decide if the
               job is still worth a try.
             </p>
           </div>
@@ -166,14 +166,14 @@ export default function AboutPage() {
             <h2>Where the jobs come from</h2>
             <p>
               Company career pages on Greenhouse, Lever and Ashby come first, so you often apply straight to the employer.
-              Add a free Apify token and Joby also brings in jobs from Indeed and LinkedIn. It covers Canada and the United
+              Add a free Apify token and MyJoby also brings in jobs from Indeed and LinkedIn. It covers Canada and the United
               States, including remote work.
             </p>
           </div>
           <div>
             <h2>Why it can be free</h2>
             <p>
-              The costly part of a tool like this is the AI and the job data. With Joby, those run on your own free Groq
+              The costly part of a tool like this is the AI and the job data. With MyJoby, those run on your own free Groq
               and Apify accounts, so there is no bill for us to pass on to you. The{" "}
               <Link href="/faq#keys">FAQ explains the keys</Link>.
             </p>
@@ -181,12 +181,12 @@ export default function AboutPage() {
           <div>
             <h2>Who is behind it</h2>
             <p>
-              Joby is built by{" "}
+              MyJoby is built by{" "}
               <a href="https://www.zerotouchai.com" target="_blank" rel="noreferrer">
                 ZeroTouchAI
               </a>
               . It is open source: anyone can read the code, suggest a change or run their own copy from{" "}
-              <a href="https://github.com/ZeroTouchAI/My-Joby" target="_blank" rel="noreferrer">
+              <a href="https://github.com/ZeroTouchAI/MyJoby" target="_blank" rel="noreferrer">
                 GitHub
               </a>
               .
@@ -195,7 +195,7 @@ export default function AboutPage() {
         </section>
 
         <section className="lp-section ab-end">
-          <h2>Let Joby start looking tonight</h2>
+          <h2>Let MyJoby start looking tonight</h2>
           <GetStarted />
         </section>
       </main>
