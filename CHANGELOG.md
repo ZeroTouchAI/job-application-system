@@ -7,6 +7,14 @@ fails a pull request that doesn't bump it.
 Versioning: `MAJOR.MINOR.PATCH`. Patch for fixes and small tweaks, minor for new
 features or visible changes, major for breaking changes to data or behaviour.
 
+## [0.16.2] - 2026-12-23
+
+### Changed
+- Interested: a job with both a link and an email address now shows both buttons, "Open Application" and "Email in Gmail". Before, an email address hid the link.
+
+### Fixed
+- The email button did nothing on computers with no mail program set up. It now opens a ready-made email in the person's own Gmail. They attach the resume and press Send.
+
 ## [0.16.1] - 2026-12-23
 
 ### Changed

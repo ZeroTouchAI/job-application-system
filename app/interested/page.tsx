@@ -11,6 +11,7 @@ import { BriefcaseI } from "../components/jbicons";
 import { PostedLines } from "../components/JobInfo";
 import { courseLink } from "../../lib/affiliates";
 import { usePaged } from "../components/Pager";
+import { gmailDraft } from "../../lib/gmailDraft";
 
 interface Item {
   id: string;
@@ -191,11 +192,7 @@ export default function InterestedPage() {
                 </>
               );
             })()}
-            {item.applyEmail ? (
-              <a className="jb-btn jb-btn-blue" href={`mailto:${item.applyEmail}`}>
-                Email Them
-              </a>
-            ) : item.applyUrl ? (
+            {item.applyUrl && (
               <a
                 className="jb-btn jb-btn-blue"
                 href={item.applyUrl}
@@ -205,9 +202,19 @@ export default function InterestedPage() {
               >
                 Open Application
               </a>
-            ) : (
-              <span className="jb-muted">No apply link listed</span>
             )}
+            {item.applyEmail && (
+              <a
+                className="jb-btn jb-btn-blue"
+                href={gmailDraft(item.applyEmail, item.title, item.company)}
+                target="_blank"
+                rel="noreferrer"
+                title={`Opens a ready-made email to ${item.applyEmail} in your Gmail`}
+              >
+                Email in Gmail
+              </a>
+            )}
+            {!item.applyUrl && !item.applyEmail && <span className="jb-muted">No apply link listed</span>}
             <button
               className="jb-btn jb-btn-green"
               disabled={busyId === item.id}

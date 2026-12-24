@@ -77,6 +77,10 @@ export default function GuideModal({ needsKeys, onClose }: { needsKeys: boolean;
             your new resume there.
           </li>
           <li>
+            Some jobs list an email address. Click <b>Email in Gmail</b> and a ready-made email opens in your Gmail.
+            Attach your resume, check it and press Send.
+          </li>
+          <li>
             Forms keep asking the same things? Answer them once on{" "}
             <Link href="/answers" onClick={onClose}>Saved Answers</Link>, then use <b>Open Saved Answers</b> on any job
             to copy them in.
